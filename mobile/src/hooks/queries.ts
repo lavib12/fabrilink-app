@@ -9,6 +9,7 @@ import { samplesApi } from "@/api/endpoints/samples";
 import type {
   Cart,
   FabricRollCreate,
+  FabricRollUpdate,
   OrderStatus,
   PaymentAccounts,
   PaymentSubmitInput,
@@ -48,6 +49,17 @@ export function useCreateRoll() {
   return useMutation({
     mutationFn: (input: FabricRollCreate) => catalogApi.createRoll(input),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["rolls"] }),
+  });
+}
+
+export function useUpdateRoll() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: FabricRollUpdate }) => catalogApi.updateRoll(id, input),
+    onSuccess: ({ roll }) => {
+      qc.setQueryData(queryKeys.roll(roll.id), roll);
+      void qc.invalidateQueries({ queryKey: ["rolls"] });
+    },
   });
 }
 

@@ -39,4 +39,28 @@ export const authApi = {
   async logout(refresh: string | null): Promise<void> {
     await apiClient.post("/auth/logout/", refresh ? { refresh } : {});
   },
+  /** Asks for a 6-digit reset code. `emailed` is false when the server can't send email yet. */
+  async requestPasswordReset(email: string): Promise<{ message: string; emailed: boolean }> {
+    const res = await apiClient.post("/auth/password-reset/", { email });
+    return { message: res.data.message, emailed: Boolean(res.data.data?.emailed) };
+  },
+  async confirmPasswordReset(email: string, code: string, newPassword: string): Promise<string> {
+    const res = await apiClient.post("/auth/password-reset/confirm/", { email, code, new_password: newPassword });
+    return res.data.message;
+  },
+  /** Admin: open reset codes, to read out over the phone to the account's own number. */
+  async passwordResetCodes(): Promise<PasswordResetCode[]> {
+    const res = await apiClient.get("/auth/admin/password-resets/");
+    return res.data.data;
+  },
 };
+
+export interface PasswordResetCode {
+  id: string;
+  email: string;
+  phone: string;
+  company_name: string;
+  code: string;
+  created_at: string;
+  expires_at: string;
+}

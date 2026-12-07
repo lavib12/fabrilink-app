@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from apps.catalog.models import FabricCategory, FabricRoll, FabricType
 from apps.companies.models import Company, CompanyTypeChoices, VerificationStatusChoices
+from apps.payments.models import PaymentSettings
 from apps.users.models import RoleChoices, User
 
 
@@ -32,6 +33,12 @@ def world(db):
         verification_status=VerificationStatusChoices.APPROVED,
     )
     admin = User.objects.create_superuser(email="adm@app.com", phone="+8801750000003", role=RoleChoices.ADMIN)
+    accounts = PaymentSettings.load()
+    accounts.bkash_number = "01811111111"
+    accounts.nagad_number = "01811111112"
+    accounts.bank_name = "Test Bank"
+    accounts.bank_account_number = "1234567890"
+    accounts.save()
     cat = FabricCategory.objects.create(name="Knit", slug="knit-old")
     ftype = FabricType.objects.create(category=cat, name="Rib", slug="rib-old")
     roll = FabricRoll.objects.create(
@@ -54,6 +61,26 @@ def _old_app_checkout(world, method):
     res = buyer.post("/api/v1/orders/checkout/", {"payment_method": method}, format="json")
     assert res.status_code == 201, res.data
     return res.data["data"]
+
+
+def test_checkout_refuses_wallet_or_bank_without_a_receiving_account(world):
+    accounts = PaymentSettings.load()
+    accounts.bkash_number = ""
+    accounts.bank_account_number = ""
+    accounts.save()
+    buyer = world["buyer"]
+    buyer.post(
+        "/api/v1/orders/cart/items/",
+        {"fabric_roll_id": str(world["roll"].id), "requested_yards": "10"},
+        format="json",
+    )
+    for method in ("BKASH", "BANK_TRANSFER"):
+        res = buyer.post("/api/v1/orders/checkout/", {"payment_method": method}, format="json")
+        assert res.status_code == 400
+        assert res.data["error"]["code"] == "payment_method_unavailable"
+    # Nagad still has a number, so it goes through.
+    res = buyer.post("/api/v1/orders/checkout/", {"payment_method": "NAGAD"}, format="json")
+    assert res.status_code == 201, res.data
 
 
 def test_old_app_order_screens_still_get_every_field_they_read(world):

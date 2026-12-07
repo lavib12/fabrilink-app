@@ -3,16 +3,24 @@ import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Alert, Linking, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { PaymentMethod, SampleStatus, SwatchSize } from "@/api/types";
 import { FeeBreakdown } from "@/components/FeeBreakdown";
 import { PaymentMethodPicker } from "@/components/PaymentMethodPicker";
-import { FALLBACK_FABRIC_IMAGE } from "@/components/RollCard";
+import { FabricSwatch } from "@/components/FabricSwatch";
 import { Badge, Button, Card, Chip, ColorDot, ErrorState, KeyValue, LoadingState, PressableCard, Row, Sheet, Text, TextField } from "@/components/ui";
 import { YardPicker } from "@/components/YardPicker";
-import { useAddToCart, useCheckout, useCreateSampleRequest, useGatewayLive, useRoll, useSampleRequests } from "@/hooks/queries";
+import {
+  useAddToCart,
+  useCheckout,
+  useCreateSampleRequest,
+  useGatewayLive,
+  useRoll,
+  useSampleRequests,
+  useUpdateRoll,
+} from "@/hooks/queries";
 import { getErrorMessage } from "@/api/errors";
 import { checkBreakdown } from "@/lib/breakdown";
 import { formatBDT, formatNumber, toNumber } from "@/lib/format";
@@ -32,6 +40,7 @@ export default function RollDetailScreen() {
   const roll = useRoll(id);
   const addToCart = useAddToCart();
   const checkout = useCheckout();
+  const updateRoll = useUpdateRoll();
   const gatewayLive = useGatewayLive();
 
   const [yards, setYards] = useState(0);
@@ -62,15 +71,33 @@ export default function RollDetailScreen() {
   if (roll.isPending) return <LoadingState />;
   if (roll.isError || !data) return <ErrorState error={roll.error} onRetry={() => void roll.refetch()} />;
 
-  const images = data.images.length ? data.images.map((i) => i.image_url) : [FALLBACK_FABRIC_IMAGE];
+  const images = data.images.map((i) => i.image_url).filter(Boolean);
   const isBuyer = user?.role === "BUYER";
   const isPurchasable = data.status === "ACTIVE" || data.status === "RESERVED_PARTIAL";
 
   const handlePurchaseError = (err: unknown) => showPurchaseError(err, t);
 
+  // The mill that listed it, or an admin, can edit it or take it off the catalog.
+  const canManage = user?.role === "ADMIN" || (user?.role === "FACTORY" && user.company?.id === data.factory_id);
+
+  const setListed = async (listed: boolean) => {
+    try {
+      const { message } = await updateRoll.mutateAsync({ id: data.id, input: { status: listed ? "ACTIVE" : "ARCHIVED" } });
+      setNotice(message);
+    } catch (err) {
+      Alert.alert(t("common.errorTitle"), getErrorMessage(err));
+    }
+  };
+
+  const confirmRemove = () =>
+    Alert.alert(t("listing.removeTitle"), t("listing.removeBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("listing.remove"), style: "destructive", onPress: () => void setListed(false) },
+    ]);
+
   const requireBuyer = () => {
     if (!user) {
-      router.push("/login");
+      router.push({ pathname: "/login", params: { returnTo: `/roll/${data.id}` } });
       return false;
     }
     return isBuyer;
@@ -109,6 +136,9 @@ export default function RollDetailScreen() {
     <View style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }}>
         {/* Gallery */}
+        {images.length === 0 ? (
+          <FabricSwatch hex={data.color_hex} colorName={data.color_name} large style={{ width, height: width * 0.75 }} />
+        ) : null}
         <ScrollView
           horizontal
           pagingEnabled
@@ -232,6 +262,41 @@ export default function RollDetailScreen() {
                   variant="secondary"
                   icon={<Ionicons name="cube-outline" size={18} color={colors.text} />}
                   onPress={() => (requireBuyer() ? setSampleOpen(true) : undefined)}
+                />
+              )}
+            </Card>
+          ) : null}
+
+          {canManage ? (
+            <Card style={{ gap: spacing.sm }}>
+              <Text variant="subheading">{t("listing.manageTitle")}</Text>
+              {data.status === "ARCHIVED" ? <Text muted>{t("listing.removedNote")}</Text> : null}
+              {notice ? (
+                <Text color={colors.success} style={{ fontWeight: "700" }} accessibilityLiveRegion="polite">
+                  {notice}
+                </Text>
+              ) : null}
+              <Button
+                title={t("listing.edit")}
+                variant="secondary"
+                icon={<Ionicons name="create-outline" size={18} color={colors.text} />}
+                onPress={() => router.push({ pathname: "/edit-listing/[id]", params: { id: data.id } })}
+              />
+              {data.status === "ARCHIVED" ? (
+                <Button
+                  title={t("listing.putBack")}
+                  variant="secondary"
+                  icon={<Ionicons name="refresh-outline" size={18} color={colors.text} />}
+                  loading={updateRoll.isPending}
+                  onPress={() => void setListed(true)}
+                />
+              ) : (
+                <Button
+                  title={t("listing.remove")}
+                  variant="secondary"
+                  icon={<Ionicons name="eye-off-outline" size={18} color={colors.danger} />}
+                  loading={updateRoll.isPending}
+                  onPress={confirmRemove}
                 />
               )}
             </Card>

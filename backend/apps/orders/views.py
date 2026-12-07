@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 
 from apps.companies.models import CompanyTypeChoices, VerificationStatusChoices
 from apps.companies.selectors import get_user_primary_company
-from common.exceptions import NotFoundError, PermissionDeniedError
+from common.exceptions import NotFoundError, PermissionDeniedError, ValidationError
 
 from .models import Cart, CartItem, Order, OrderItem, OrderStatusChoices
 from .serializers import (
@@ -153,6 +153,32 @@ class CreditSummaryView(APIView):
         return Response({"success": True, "data": data})
 
 
+def _require_receiving_account(payment_method: str) -> None:
+    """
+    Refuse bKash / Nagad / bank transfer until FabriLink has an account to receive it,
+    so a buyer can't place an order they have no way to pay for.
+    """
+    from django.conf import settings
+
+    from apps.payments.models import PaymentSettings
+
+    gateway_live = not settings.SSLCOMMERZ_SANDBOX
+    accounts = PaymentSettings.load()
+    missing = (
+        (payment_method == "BKASH" and not gateway_live and not accounts.bkash_number)
+        or (payment_method == "NAGAD" and not gateway_live and not accounts.nagad_number)
+        or (
+            payment_method == "BANK_TRANSFER"
+            and not (accounts.bank_account_number and accounts.bank_name)
+        )
+    )
+    if missing:
+        raise ValidationError(
+            "This payment method isn't available yet. Please choose another one.",
+            code="payment_method_unavailable",
+        )
+
+
 class CheckoutView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -167,10 +193,12 @@ class CheckoutView(APIView):
 
         serializer = CheckoutRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+        payment_method = serializer.validated_data.get("payment_method", "BKASH")
+        _require_receiving_account(payment_method)
 
         order = checkout_cart(
             buyer=company,
-            payment_method=serializer.validated_data.get("payment_method", "BKASH"),
+            payment_method=payment_method,
             delivery_notes=serializer.validated_data.get("delivery_notes", ""),
             item_ids=serializer.validated_data.get("item_ids"),
             actor=request.user,

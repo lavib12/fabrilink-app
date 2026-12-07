@@ -1,3 +1,4 @@
+from django.db import transaction
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import permissions, status
 from rest_framework.response import Response
@@ -21,16 +22,8 @@ from .serializers import (
     FabricRollCreateSerializer,
     FabricRollDetailSerializer,
     FabricRollListSerializer,
+    FabricRollUpdateSerializer,
 )
-
-FALLBACK_IMAGE_BY_CATEGORY = {
-    "denim-twill": "https://images.unsplash.com/photo-1582533561751-ef6f6ab93a2e?auto=format&fit=crop&w=1000&q=80",
-    "knit-fabrics": "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
-    "luxury-silk": "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1000&q=80",
-    "woven-fabrics": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=80",
-    "eco-conscious-organic": "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1000&q=80",
-}
-DEFAULT_FALLBACK_IMAGE = FALLBACK_IMAGE_BY_CATEGORY["denim-twill"]
 
 
 def _is_platform_admin(user) -> bool:
@@ -215,12 +208,8 @@ class FabricRollListView(APIView):
             **validated_data,
         )
 
-        if not image_urls:
-            category_slug = ""
-            if roll.fabric_type and roll.fabric_type.category:
-                category_slug = roll.fabric_type.category.slug
-            image_urls = [FALLBACK_IMAGE_BY_CATEGORY.get(category_slug, DEFAULT_FALLBACK_IMAGE)]
-
+        # No photo means no photo: the app shows the fabric's own colour instead of a
+        # stock picture that could show a different fabric.
         FabricRollImage.objects.bulk_create(
             [
                 FabricRollImage(fabric_roll=roll, image_url=url, is_primary=i == 0, sort_order=i)
@@ -261,3 +250,57 @@ class FabricRollDetailView(APIView):
             )
         serializer = FabricRollDetailSerializer(roll)
         return Response({"success": True, "data": serializer.data})
+
+    @extend_schema(
+        request=FabricRollUpdateSerializer,
+        responses={200: FabricRollDetailSerializer},
+        description="The owning mill or an admin edits a listing, or removes it from the catalog (status ARCHIVED).",
+    )
+    def patch(self, request, roll_id):
+        if not request.user.is_authenticated:
+            raise PermissionDeniedError("Sign in to edit a listing.")
+        roll = get_fabric_roll_by_id(str(roll_id))
+        if roll is None:
+            raise NotFoundError("The specified fabric roll was not found.")
+        company = get_user_primary_company(request.user.id)
+        is_owner = company is not None and roll.factory_id == company.id
+        if not (is_owner or _is_platform_admin(request.user)):
+            raise PermissionDeniedError("Only the mill that listed this fabric or an admin can edit it.")
+
+        serializer = FabricRollUpdateSerializer(roll, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        data = dict(serializer.validated_data)
+        image_urls = data.pop("image_urls", None)
+        new_status = data.pop("status", None)
+
+        with transaction.atomic():
+            for field, value in data.items():
+                setattr(roll, field, value)
+            if new_status == "ARCHIVED":
+                roll.status = "ARCHIVED"
+            elif new_status == "ACTIVE" and roll.status == "ARCHIVED":
+                # Putting it back: only sellable if there's fabric left.
+                roll.status = "ACTIVE" if roll.available_yards > 0 else "SOLD_OUT"
+            roll.save()
+
+            if image_urls is not None:
+                urls = [u.strip() for u in image_urls if u.strip()][:6]
+                roll.images.all().delete()
+                FabricRollImage.objects.bulk_create(
+                    [
+                        FabricRollImage(fabric_roll=roll, image_url=url, is_primary=i == 0, sort_order=i)
+                        for i, url in enumerate(urls)
+                    ]
+                )
+
+        message = {
+            "ARCHIVED": "Listing removed from the catalog.",
+            "ACTIVE": "Listing is back in the catalog.",
+        }.get(new_status or "", "Listing updated.")
+        return Response(
+            {
+                "success": True,
+                "message": message,
+                "data": FabricRollDetailSerializer(get_fabric_roll_by_id(str(roll.id))).data,
+            }
+        )

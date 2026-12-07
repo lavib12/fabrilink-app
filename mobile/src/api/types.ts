@@ -157,6 +157,8 @@ export interface FabricRollListItem {
 
 export interface FabricRollDetail extends Omit<FabricRollListItem, "primary_image"> {
   category_name: string;
+  /** Missing on servers older than the listing editor. */
+  fabric_type_id?: string | null;
   mill_contact_phone: string;
   total_yards: string;
   lot_batch_number: string;
@@ -190,6 +192,27 @@ export interface FabricRollCreate {
   target_buyer_id?: string | null;
   buyer_spec_notes?: string;
   factory_id?: string;
+}
+
+/** Fields a mill or admin can change after listing (yardage moves with orders, so it's left out). */
+export interface FabricRollUpdate {
+  title?: string;
+  fabric_type?: string;
+  composition?: string;
+  gsm?: number;
+  width_inches?: number;
+  color_name?: string;
+  color_hex?: string;
+  pattern?: string;
+  finish?: string;
+  min_cut_length_yards?: number;
+  price_per_yard?: number;
+  lot_batch_number?: string;
+  quality_grade?: QualityGrade;
+  defect_notes?: string;
+  buyer_spec_notes?: string;
+  image_urls?: string[];
+  status?: "ACTIVE" | "ARCHIVED";
 }
 
 export interface RollFilters {

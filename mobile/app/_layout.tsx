@@ -17,11 +17,13 @@ import { AppState, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useOtaUpdates } from "@/hooks/useOtaUpdates";
+import { installWebAlert } from "@/lib/webAlert";
 import { queryClient } from "@/queryClient";
 import { useAuth } from "@/store/auth";
 import { fonts, useTheme } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
+installWebAlert();
 
 // Refetch stale queries when the app returns to the foreground.
 function useAppFocusRefetch() {
@@ -82,10 +84,12 @@ export default function RootLayout() {
           <Stack.Screen name="hub" options={{ headerShown: false }} />
           <Stack.Screen name="admin" options={{ headerShown: false }} />
           <Stack.Screen name="roll/[id]" options={{ title: t("roll.title") }} />
+          <Stack.Screen name="edit-listing/[id]" options={{ title: t("listing.editTitle") }} />
           <Stack.Screen name="mill/[id]" options={{ title: t("mill.title") }} />
           <Stack.Screen name="order/[id]" options={{ title: t("orders.detailTitle") }} />
           <Stack.Screen name="samples/index" options={{ title: t("samples.title") }} />
           <Stack.Screen name="payment-accounts" options={{ title: t("accounts.title") }} />
+          <Stack.Screen name="password-resets" options={{ title: t("resets.title") }} />
         </Stack>
       </QueryClientProvider>
     </SafeAreaProvider>

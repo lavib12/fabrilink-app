@@ -5,6 +5,7 @@ import type {
   FabricRollCreate,
   FabricRollDetail,
   FabricRollListItem,
+  FabricRollUpdate,
   RollFilters,
   UploadedImage,
 } from "../types";
@@ -34,6 +35,11 @@ export const catalogApi = {
   },
   async createRoll(input: FabricRollCreate): Promise<{ roll: FabricRollDetail; message: string }> {
     const res = await apiClient.post("/catalog/rolls/", input);
+    return { roll: res.data.data, message: res.data.message };
+  },
+  /** The owning mill or an admin edits a listing, or removes it (status ARCHIVED) / puts it back (ACTIVE). */
+  async updateRoll(id: string, input: FabricRollUpdate): Promise<{ roll: FabricRollDetail; message: string }> {
+    const res = await apiClient.patch(`/catalog/rolls/${id}/`, input);
     return { roll: res.data.data, message: res.data.message };
   },
   /** Uploads one listing photo picked on the phone; the server shrinks it and returns its URL. */

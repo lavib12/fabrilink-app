@@ -1,11 +1,15 @@
 from django.conf import settings
 from drf_spectacular.utils import OpenApiResponse, extend_schema
-from rest_framework import permissions, status
+from rest_framework import permissions, serializers, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from apps.companies.selectors import get_user_primary_company
+from common.exceptions import PermissionDeniedError
+
+from . import password_reset
 from .selectors import get_user_by_id
 from .serializers import (
     LoginSerializer,
@@ -190,6 +194,69 @@ class LogoutView(APIView):
         )
         response.delete_cookie("fabrilink_refresh_token", path="/api/v1/auth/")
         return response
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.RegexField(r"^\s*\d{6}\s*$", error_messages={"invalid": "Enter the 6-digit code."})
+    new_password = serializers.CharField(min_length=8, write_only=True)
+
+
+class PasswordResetRequestView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(request=PasswordResetRequestSerializer, responses={200: OpenApiResponse()})
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        password_reset.request_reset(serializer.validated_data["email"])
+        # Same answer whether or not the account exists, so emails can't be probed.
+        return Response(
+            {
+                "success": True,
+                "message": "If that email has a FabriLink account, a 6-digit code is on its way.",
+                "data": {"emailed": password_reset.email_is_configured()},
+            }
+        )
+
+
+class PasswordResetConfirmView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(request=PasswordResetConfirmSerializer, responses={200: OpenApiResponse()})
+    def post(self, request):
+        serializer = PasswordResetConfirmSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        password_reset.confirm_reset(**serializer.validated_data)
+        return Response({"success": True, "message": "Password changed. Sign in with your new password."})
+
+
+class AdminPasswordResetListView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    @extend_schema(responses={200: OpenApiResponse()})
+    def get(self, request):
+        if not (request.user.role == "ADMIN" or request.user.is_staff):
+            raise PermissionDeniedError("Only admins can see password reset codes.")
+        data = []
+        for reset in password_reset.open_codes():
+            company = get_user_primary_company(reset.user_id)
+            data.append(
+                {
+                    "id": str(reset.id),
+                    "email": reset.user.email,
+                    "phone": reset.user.phone,
+                    "company_name": company.name if company else "",
+                    "code": reset.code,
+                    "created_at": reset.created_at,
+                    "expires_at": reset.expires_at,
+                }
+            )
+        return Response({"success": True, "data": data})
 
 
 class MeView(APIView):

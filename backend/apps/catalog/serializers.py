@@ -102,6 +102,7 @@ class FabricRollDetailSerializer(serializers.ModelSerializer):
     target_buyer_id = serializers.CharField(
         source="target_buyer.id", read_only=True, allow_null=True
     )
+    fabric_type_id = serializers.CharField(source="fabric_type.id", read_only=True, allow_null=True)
 
     class Meta:
         model = FabricRoll
@@ -110,6 +111,7 @@ class FabricRollDetailSerializer(serializers.ModelSerializer):
             "roll_code",
             "title",
             "category_name",
+            "fabric_type_id",
             "fabric_type_name",
             "mill_name",
             "factory_id",
@@ -225,4 +227,63 @@ class FabricRollCreateSerializer(serializers.ModelSerializer):
         sample_price = attrs.get("sample_price")
         if sample_price is not None and sample_price < 0:
             raise serializers.ValidationError({"sample_price": "Cannot be negative."})
+        return attrs
+
+
+class FabricRollUpdateSerializer(serializers.ModelSerializer):
+    """
+    What a mill (or an admin) may change after listing. Yardage is left out: it moves
+    with orders and cuts, so editing it by hand would break stock counts.
+    """
+
+    image_urls = serializers.ListField(
+        child=serializers.RegexField(r"^https?://\S+$", max_length=500), required=False, max_length=6
+    )
+    # Only "remove from the catalog" (ARCHIVED) and "put back" (ACTIVE) are allowed.
+    status = serializers.ChoiceField(choices=["ACTIVE", "ARCHIVED"], required=False)
+
+    class Meta:
+        model = FabricRoll
+        fields = [
+            "title",
+            "fabric_type",
+            "composition",
+            "gsm",
+            "width_inches",
+            "color_name",
+            "color_hex",
+            "pattern",
+            "finish",
+            "min_cut_length_yards",
+            "price_per_yard",
+            "lot_batch_number",
+            "quality_grade",
+            "defect_notes",
+            "buyer_spec_notes",
+            "image_urls",
+            "status",
+        ]
+
+    def validate_title(self, value):
+        if len((value or "").strip()) < 3:
+            raise serializers.ValidationError("Use at least 3 characters.")
+        return value.strip()
+
+    def validate_color_hex(self, value):
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", value or ""):
+            raise serializers.ValidationError("Use a 6-digit hex colour such as #1E3A8A.")
+        return value.upper()
+
+    def validate(self, attrs):
+        for field in ["gsm", "width_inches", "price_per_yard"]:
+            if field in attrs and attrs[field] is not None and attrs[field] <= 0:
+                raise serializers.ValidationError({field: "Must be greater than zero."})
+        min_cut = attrs.get("min_cut_length_yards")
+        if min_cut is not None:
+            if min_cut <= 0:
+                raise serializers.ValidationError({"min_cut_length_yards": "Must be greater than zero."})
+            if self.instance is not None and min_cut > self.instance.total_yards:
+                raise serializers.ValidationError(
+                    {"min_cut_length_yards": "Minimum cut cannot exceed total yards."}
+                )
         return attrs

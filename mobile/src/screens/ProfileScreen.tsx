@@ -168,7 +168,8 @@ export function ProfileScreen() {
           <>
             <LinkRow icon="card-outline" label={t("accounts.title")} onPress={() => router.push("/payment-accounts")} />
             <LinkRow icon="search-outline" label={t("profile.linkAllRequests")} onPress={() => router.push("/requests")} />
-            <LinkRow icon="cube-outline" label={t("profile.linkSampleRequests")} onPress={() => router.push("/samples")} last />
+            <LinkRow icon="cube-outline" label={t("profile.linkSampleRequests")} onPress={() => router.push("/samples")} />
+            <LinkRow icon="key-outline" label={t("resets.title")} onPress={() => router.push("/password-resets")} last />
           </>
         ) : null}
         {user.role === "HUB_STAFF" ? (

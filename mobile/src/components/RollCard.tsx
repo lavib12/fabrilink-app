@@ -7,10 +7,8 @@ import type { FabricRollListItem } from "@/api/types";
 import { formatBDT, formatNumber } from "@/lib/format";
 import { radius, spacing, useTheme } from "@/theme";
 
+import { FabricSwatch } from "./FabricSwatch";
 import { Badge, PressableCard, Row, Text } from "./ui";
-
-export const FALLBACK_FABRIC_IMAGE =
-  "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=800&q=70";
 
 export function RollCard({ roll, showStatus = false }: { roll: FabricRollListItem; showStatus?: boolean }) {
   const { t } = useTranslation();
@@ -22,13 +20,17 @@ export function RollCard({ roll, showStatus = false }: { roll: FabricRollListIte
       style={styles.card}
     >
       <View>
-        <Image
-          source={{ uri: roll.primary_image ?? FALLBACK_FABRIC_IMAGE }}
-          style={[styles.image, { backgroundColor: colors.surfaceMuted }]}
-          contentFit="cover"
-          transition={200}
-          accessibilityIgnoresInvertColors
-        />
+        {roll.primary_image ? (
+          <Image
+            source={{ uri: roll.primary_image }}
+            style={[styles.image, { backgroundColor: colors.surfaceMuted }]}
+            contentFit="cover"
+            transition={200}
+            accessibilityIgnoresInvertColors
+          />
+        ) : (
+          <FabricSwatch hex={roll.color_hex} colorName={roll.color_name} style={styles.image} />
+        )}
         {roll.is_custom_profile ? (
           <View style={styles.badgeOverlay}>
             <Badge label={t("catalog.exclusive")} tone="exclusive" />

@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Link, router, type Href } from "expo-router";
+import { Link, router, useLocalSearchParams, type Href } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -12,21 +12,34 @@ import { loginSchema, type LoginValues } from "@/lib/schemas";
 import { useAuth } from "@/store/auth";
 import { spacing, useTheme } from "@/theme";
 
+/** Only fabric pages can be returned to after signing in. */
+function safeReturnTo(value: string | undefined): string | null {
+  return value && /^\/roll\/[\w-]+$/.test(value) ? value : null;
+}
+
 export default function LoginScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const login = useAuth((s) => s.login);
   const [serverError, setServerError] = useState<string | null>(null);
+  const params = useLocalSearchParams<{ returnTo?: string; email?: string }>();
+  const returnTo = safeReturnTo(params.returnTo);
 
-  const { control, handleSubmit, formState } = useForm<LoginValues>({
+  const { control, handleSubmit, formState, getValues } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
+    defaultValues: { email: params.email ?? "", password: "" },
   });
 
   const submit = handleSubmit(async (values) => {
     setServerError(null);
     try {
       const user = await login(values.email, values.password);
+      // A buyer who tapped "Add to cart" before signing in goes back to that fabric.
+      if (returnTo && user.role === "BUYER") {
+        router.replace(homeRouteFor(user) as Href);
+        router.push(returnTo as Href);
+        return;
+      }
       router.replace(homeRouteFor(user) as Href);
     } catch (err) {
       setServerError(getErrorMessage(err));
@@ -68,6 +81,14 @@ export default function LoginScreen() {
             </Text>
           ) : null}
           <Button title={t("auth.login")} onPress={onSubmit} loading={formState.isSubmitting} />
+          <Text
+            color={colors.primary}
+            accessibilityRole="link"
+            style={{ textAlign: "center" }}
+            onPress={() => router.push({ pathname: "/forgot-password", params: { email: getValues("email") } })}
+          >
+            {t("auth.forgotPassword")}
+          </Text>
         </Card>
 
         <View style={{ gap: spacing.md, alignItems: "center" }}>

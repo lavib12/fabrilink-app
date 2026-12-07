@@ -52,6 +52,18 @@ X_FRAME_OPTIONS = "DENY"
 SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
 SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
+# Email (password reset codes). Off until EMAIL_HOST is set, e.g. smtp-relay.brevo.com;
+# admins can still pass reset codes on by phone from the app.
+EMAIL_ENABLED = bool(os.getenv("EMAIL_HOST"))
+if EMAIL_ENABLED:
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ["EMAIL_HOST"]
+    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+    EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+    EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() in ("true", "1")
+    DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "FabriLink <no-reply@fabrilink.com.bd>")
+
 # S3 Storage if enabled
 if os.getenv("USE_S3", "False").lower() in ("true", "1"):
     STORAGES = {

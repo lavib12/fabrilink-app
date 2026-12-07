@@ -18,6 +18,7 @@ export default function AuthLayout() {
     >
       <Stack.Screen name="login" options={{ title: "" }} />
       <Stack.Screen name="register" options={{ title: t("auth.registerTitle") }} />
+      <Stack.Screen name="forgot-password" options={{ title: "" }} />
       <Stack.Screen name="pending-approval" options={{ title: t("kyc.title") }} />
     </Stack>
   );

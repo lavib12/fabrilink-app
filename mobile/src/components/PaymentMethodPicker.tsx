@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import type { PaymentMethod } from "@/api/types";
-import { useCredit, useGatewayLive } from "@/hooks/queries";
+import { useCredit, useGatewayLive, usePaymentAccounts } from "@/hooks/queries";
 import { formatBDT, toNumber } from "@/lib/format";
 import { useAuth } from "@/store/auth";
 import { MIN_TOUCH, radius, spacing, useTheme } from "@/theme";
@@ -16,13 +17,26 @@ const METHODS: PaymentMethod[] = ["BKASH", "NAGAD", "SSLCOMMERZ", "BANK_TRANSFER
 /**
  * B2B credit is only offered while the credit line has room left (the server re-checks).
  * Card payments need the live SSLCommerz gateway, so they're hidden until it's set up.
+ * Without the gateway, bKash / Nagad / bank transfer need FabriLink's receiving account,
+ * so each is hidden until an admin adds it; otherwise the buyer would order and get stuck.
  */
 export function usePaymentMethods(): PaymentMethod[] {
   const credit = useCredit();
-  const gatewayLive = useGatewayLive();
+  const signedIn = useAuth((s) => s.status === "authenticated");
+  const accounts = usePaymentAccounts(signedIn).data;
+  const gatewayLive = accounts?.gateway_live ?? false;
   const creditLimit = useAuth((s) => toNumber(s.user?.company?.credit_limit));
   const canUseCredit = credit.data ? credit.data.can_use_credit : creditLimit > 0;
-  return METHODS.filter((m) => (m !== "B2B_CREDIT" || canUseCredit) && (m !== "SSLCOMMERZ" || gatewayLive));
+  const hasAccount = (m: PaymentMethod) => {
+    if (!accounts) return true; // still loading: the server re-checks at checkout
+    if (m === "BKASH") return gatewayLive || Boolean(accounts.bkash_number);
+    if (m === "NAGAD") return gatewayLive || Boolean(accounts.nagad_number);
+    if (m === "BANK_TRANSFER") return Boolean(accounts.bank_account_number && accounts.bank_name);
+    return true;
+  };
+  return METHODS.filter(
+    (m) => (m !== "B2B_CREDIT" || canUseCredit) && (m !== "SSLCOMMERZ" || gatewayLive) && hasAccount(m),
+  );
 }
 
 /** Remaining credit shown under the B2B credit option. */
@@ -43,6 +57,10 @@ export function PaymentMethodPicker({
   const methods = usePaymentMethods();
   const creditLeft = useCreditHint();
   const gatewayLive = useGatewayLive();
+  // If the chosen method isn't offered (say bKash isn't set up), pick the first one that is.
+  useEffect(() => {
+    if (methods.length && !methods.includes(value)) onChange(methods[0]!);
+  }, [methods, value, onChange]);
   const hint = (m: PaymentMethod) =>
     (m === "BKASH" || m === "NAGAD") && !gatewayLive ? t("payment.walletManual_hint") : t(`payment.${m}_hint`);
   return (

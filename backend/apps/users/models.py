@@ -93,3 +93,24 @@ class UserProfile(UUIDModel, TimeStampedModel):
     def full_name(self):
         name = f"{self.first_name} {self.last_name}".strip()
         return name if name else self.user.email
+
+
+class PasswordResetCode(UUIDModel, TimeStampedModel):
+    """
+    A one-time 6-digit code for "forgot password". It is emailed when email is set up;
+    an admin can also see it and read it out over the phone to the account's number.
+    Codes expire quickly and allow only a few wrong guesses.
+    """
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="password_reset_codes")
+    code = models.CharField(max_length=6)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    failed_attempts = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def is_usable(self) -> bool:
+        return self.used_at is None and self.expires_at > timezone.now() and self.failed_attempts < 5

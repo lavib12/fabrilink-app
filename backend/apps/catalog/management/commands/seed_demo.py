@@ -316,8 +316,8 @@ class Command(BaseCommand):
                 "target_buyer": buyer_company,
                 "buyer_spec_notes": "Custom formulation created by Square Fashions Merchandiser for Dhaka Trendz Autumn Gala collection. Exclusively knitted using 60/1 compact Egyptian Giza yarn with silk-like liquid ammonia finish.",
                 "images": [
-                    "https://images.unsplash.com/photo-1706192048400-884d17841d62?auto=format&fit=crop&w=1000&q=80",
                     "https://images.unsplash.com/photo-1601370690183-1c7796ecec61?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1551968688-36310764a194?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 2. Ha-Meem -> Custom Fabric Profile for Dhaka Trendz Boutique (Raw Selvedge Denim)
@@ -558,7 +558,7 @@ class Command(BaseCommand):
                 "target_buyer": buyer_company,
                 "buyer_spec_notes": "High-twist filament silk satin with fluid liquid drape. Specially formulated and dyed in Dhaka Trendz signature midnight emerald for evening couture gowns.",
                 "images": [
-                    "https://images.unsplash.com/photo-1730642819223-f0dc54c9635b?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1706192048400-884d17841d62?auto=format&fit=crop&w=1000&q=80",
                     "https://images.unsplash.com/photo-1527167598984-8802d8028eea?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
@@ -592,7 +592,7 @@ class Command(BaseCommand):
         denim_404_roll = FabricRoll.objects.filter(roll_code="ROL-2026-DN819").first()
         if denim_404_roll:
             for img in denim_404_roll.images.all():
-                img.image_url = "https://images.unsplash.com/photo-1582533561751-ef6f6ab93a2e?auto=format&fit=crop&w=1000&q=80"
+                img.image_url = "https://images.unsplash.com/photo-1631112230741-446762ee05ac?auto=format&fit=crop&w=1000&q=80"
                 img.save()
 
         self.stdout.write(
