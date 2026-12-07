@@ -54,7 +54,7 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 
 # Email (password reset codes). Off until EMAIL_HOST is set, e.g. smtp-relay.brevo.com;
 # admins can still pass reset codes on by phone from the app.
-EMAIL_ENABLED = bool(os.getenv("EMAIL_HOST"))
+EMAIL_ENABLED = bool(os.getenv("EMAIL_HOST") and os.getenv("EMAIL_HOST_PASSWORD"))
 if EMAIL_ENABLED:
     EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     EMAIL_HOST = os.environ["EMAIL_HOST"]

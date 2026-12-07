@@ -20,10 +20,20 @@ services:
         value: 3.12.10
       - key: DJANGO_SETTINGS_MODULE
         value: config.settings.production
+      # The database lives on Neon (free, doesn't expire). Paste its connection string
+      # in the service's Environment tab; the blueprint never overwrites it.
       - key: DATABASE_URL
-        fromDatabase:
-          name: fabrilink-db
-          property: connectionString
+        sync: false
+      # Password reset emails over Gmail SMTP. Set the Gmail address and its App password
+      # in the Environment tab; leave EMAIL_HOST empty to turn email off.
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       # Passwords for the seeded accounts; read them in the service's Environment tab.
