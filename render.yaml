@@ -24,8 +24,11 @@ services:
       # in the service's Environment tab; the blueprint never overwrites it.
       - key: DATABASE_URL
         sync: false
-      # Password reset emails over Gmail SMTP. Set the Gmail address and its App password
-      # in the Environment tab; leave EMAIL_HOST empty to turn email off.
+      # Password reset emails. Render's free plan blocks SMTP, so paste a Brevo API key
+      # (brevo.com, free 300/day) in the Environment tab; it is used before SMTP.
+      - key: BREVO_API_KEY
+        sync: false
+      # SMTP fallback (works only on a paid Render plan).
       - key: EMAIL_HOST
         value: smtp.gmail.com
       - key: EMAIL_HOST_USER

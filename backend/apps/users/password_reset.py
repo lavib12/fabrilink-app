@@ -1,14 +1,18 @@
 """
 "Forgot password" with a one-time 6-digit code.
 
-The code is emailed when the server has email set up (EMAIL_HOST). Either way an admin
+The code is emailed when the server has email set up (BREVO_API_KEY, or EMAIL_HOST with
+a password). Either way an admin
 can see open codes in the app and read one out over the phone to the account's own
 number, so resetting works before any email service is configured.
 """
 
+import json
 import logging
 import secrets
+import urllib.request
 from datetime import timedelta
+from email.utils import parseaddr
 
 from django.conf import settings
 from django.contrib.auth.password_validation import validate_password
@@ -28,6 +32,7 @@ CODE_LIFETIME = timedelta(minutes=30)
 MAX_REQUESTS_PER_HOUR = 3
 MAX_FAILED_ATTEMPTS = 5
 BAD_CODE = "That code is wrong or has expired. Ask for a new one."
+BREVO_SEND_URL = "https://api.brevo.com/v3/smtp/email"
 
 
 def email_is_configured() -> bool:
@@ -52,17 +57,46 @@ def request_reset(email: str) -> None:
 
     if email_is_configured():
         try:
-            send_mail(
+            _send_email(
+                to=user.email,
                 subject="Your FabriLink password reset code",
-                message=(
+                text=(
                     f"Your FabriLink code is {code}. It works for 30 minutes.\n\n"
                     "If you didn't ask to reset your password, ignore this email."
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
             )
         except Exception:  # noqa: BLE001 - the admin can still pass the code on by phone
             logger.exception("Could not email a password reset code")
+
+
+def _send_email(to: str, subject: str, text: str) -> None:
+    """Send through Brevo's HTTPS API when BREVO_API_KEY is set, otherwise through SMTP.
+
+    Render's free plan blocks outgoing SMTP ports, so the HTTPS API is what works there.
+    """
+    api_key = getattr(settings, "BREVO_API_KEY", "")
+    if not api_key:
+        send_mail(subject=subject, message=text, from_email=settings.DEFAULT_FROM_EMAIL, recipient_list=[to])
+        return
+
+    name, address = parseaddr(settings.DEFAULT_FROM_EMAIL)
+    body = json.dumps(
+        {
+            "sender": {"name": name or "FabriLink", "email": address},
+            "to": [{"email": to}],
+            "subject": subject,
+            "textContent": text,
+        }
+    ).encode()
+    request = urllib.request.Request(
+        BREVO_SEND_URL,
+        data=body,
+        method="POST",
+        headers={"api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 - fixed https URL
+        if response.status >= 300:
+            raise RuntimeError(f"Brevo answered {response.status}")
 
 
 def confirm_reset(email: str, code: str, new_password: str) -> None:

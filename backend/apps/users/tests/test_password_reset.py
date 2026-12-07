@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from django.core import mail
 from django.test import override_settings
@@ -75,3 +77,45 @@ def test_only_admin_sees_open_codes(user):
 def test_code_is_emailed_when_email_is_set_up(user):
     APIClient().post(REQUEST, {"email": user.email}, format="json")
     assert len(mail.outbox) == 1 and _code(user) in mail.outbox[0].body
+
+
+class _FakeResponse:
+    status = 201
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+@override_settings(EMAIL_ENABLED=True, BREVO_API_KEY="test-key", DEFAULT_FROM_EMAIL="FabriLink <shop@gmail.com>")
+def test_code_goes_through_brevo_when_its_key_is_set(user, monkeypatch):
+    sent = []
+
+    def fake_urlopen(request, timeout):
+        sent.append((request, timeout))
+        return _FakeResponse()
+
+    monkeypatch.setattr("apps.users.password_reset.urllib.request.urlopen", fake_urlopen)
+    APIClient().post(REQUEST, {"email": user.email}, format="json")
+
+    (request, timeout), = sent
+    body = json.loads(request.data)
+    assert request.full_url == "https://api.brevo.com/v3/smtp/email"
+    assert request.get_header("Api-key") == "test-key" and timeout <= 10
+    assert body["sender"] == {"name": "FabriLink", "email": "shop@gmail.com"}
+    assert body["to"] == [{"email": user.email}] and _code(user) in body["textContent"]
+    assert len(mail.outbox) == 0
+
+
+@override_settings(EMAIL_ENABLED=True, BREVO_API_KEY="test-key")
+def test_failed_email_still_answers_and_keeps_the_code(user, monkeypatch):
+    def broken(*args, **kwargs):
+        raise TimeoutError("mail server unreachable")
+
+    monkeypatch.setattr("apps.users.password_reset.urllib.request.urlopen", broken)
+    res = APIClient().post(REQUEST, {"email": user.email}, format="json")
+    assert res.status_code == 200
+    # The admin can still read the code out by phone.
+    assert len(_code(user)) == 6
