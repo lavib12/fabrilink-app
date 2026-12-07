@@ -316,8 +316,8 @@ class Command(BaseCommand):
                 "target_buyer": buyer_company,
                 "buyer_spec_notes": "Custom formulation created by Square Fashions Merchandiser for Dhaka Trendz Autumn Gala collection. Exclusively knitted using 60/1 compact Egyptian Giza yarn with silk-like liquid ammonia finish.",
                 "images": [
-                    "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1706192048400-884d17841d62?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1601370690183-1c7796ecec61?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 2. Ha-Meem -> Custom Fabric Profile for Dhaka Trendz Boutique (Raw Selvedge Denim)
@@ -344,8 +344,8 @@ class Command(BaseCommand):
                 "target_buyer": buyer_company,
                 "buyer_spec_notes": "Unwashed raw red-line selvedge with authentic shuttle loom self-edge. Reserved batch for Dhaka Trendz bespoke denim collection.",
                 "images": [
-                    "https://images.unsplash.com/photo-1582533561751-ef6f6ab93a2e?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1770795263937-cf927f63c001?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1645859610425-f0f4177df5f0?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 3. Beximco -> Custom Fabric Profile for New Silk Test Boutique (Mulberry Silk Georgette)
@@ -372,8 +372,8 @@ class Command(BaseCommand):
                 "target_buyer": silk_buyer_company,
                 "buyer_spec_notes": "Pure mulberry silk with crepe twist yarn, dyed using low-impact Swiss dyestuffs. Exclusive festive drop formulated for New Silk Boutique.",
                 "images": [
-                    "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1518893063132-36e46dbe2428?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1614061650474-e3e715e45001?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 4. Beximco -> Custom Fabric Profile for Dhaka Trendz Boutique (Damask Brocade)
@@ -400,8 +400,8 @@ class Command(BaseCommand):
                 "target_buyer": buyer_company,
                 "buyer_spec_notes": "Intricate metallic lurex warp and micro-filament weft woven on Jacquard electronic looms. Specially formulated for Dhaka Trendz luxury wedding sherwani and lehenga collection.",
                 "images": [
-                    "https://images.unsplash.com/photo-1509319117193-57bab727e09d?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1771074153149-6b32d0b420bc?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1707569590646-2a51751bb9ef?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 5. Beximco -> Public Surplus Roll (European Flax Linen)
@@ -426,8 +426,8 @@ class Command(BaseCommand):
                 "defect_notes": "Export overrun from European luxury designer resort line. Pure flax slub texture, pre-washed for zero shrinkage.",
                 "is_custom_profile": False,
                 "images": [
-                    "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1764437835706-ba9d63250bd2?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1686806374120-e7ae3f19801d?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 6. Square Fashions -> Public Surplus Roll (Bamboo Loopback Terry)
@@ -452,8 +452,8 @@ class Command(BaseCommand):
                 "defect_notes": "GOTS and OEKO-TEX Class 1 certified. Ultra soft loopback interior, exported for Scandinavian sustainable loungewear.",
                 "is_custom_profile": False,
                 "images": [
-                    "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1672330205176-e3a5967fde09?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1705493254146-710211d851fa?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 7. Square Fashions -> Public Surplus Roll (Modal Spandex Rib)
@@ -478,8 +478,8 @@ class Command(BaseCommand):
                 "defect_notes": "Silky hand with 4-way elasticity. Surplus from premium athleisure capsule.",
                 "is_custom_profile": False,
                 "images": [
-                    "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1631089814771-9e366f933e29?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1650831341501-d7af25466ca9?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 8. Ha-Meem -> Public Surplus Roll (Indigo Slub Chambray)
@@ -504,8 +504,8 @@ class Command(BaseCommand):
                 "defect_notes": "Authentic yarn-dyed indigo warp with bleached white slub weft. Overrun from Ralph Lauren summer casual shirt export program.",
                 "is_custom_profile": False,
                 "images": [
-                    "https://images.unsplash.com/photo-1551803091-e20673f15770?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1582533561751-ef6f6ab93a2e?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1613132962851-d054d7248a35?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1542178623-549d77f5262e?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 9. Ha-Meem -> Public Surplus Roll (Supima Waffle Pique)
@@ -530,8 +530,8 @@ class Command(BaseCommand):
                 "defect_notes": "100% Supima Cotton 3D honeycomb waffle knit. Thermal retention tested, pre-shrunk and silicon softened.",
                 "is_custom_profile": False,
                 "images": [
-                    "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1762343264418-1467f9394f49?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1636716018862-6f00a2ab375b?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
             # 10. Beximco -> Custom Fabric Profile for Dhaka Trendz Boutique (Lustrous Silk Satin)
@@ -558,8 +558,8 @@ class Command(BaseCommand):
                 "target_buyer": buyer_company,
                 "buyer_spec_notes": "High-twist filament silk satin with fluid liquid drape. Specially formulated and dyed in Dhaka Trendz signature midnight emerald for evening couture gowns.",
                 "images": [
-                    "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1000&q=80",
-                    "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1730642819223-f0dc54c9635b?auto=format&fit=crop&w=1000&q=80",
+                    "https://images.unsplash.com/photo-1527167598984-8802d8028eea?auto=format&fit=crop&w=1000&q=80",
                 ],
             },
         ]
