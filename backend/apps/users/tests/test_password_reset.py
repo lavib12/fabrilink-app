@@ -109,6 +109,52 @@ def test_code_goes_through_brevo_when_its_key_is_set(user, monkeypatch):
     assert len(mail.outbox) == 0
 
 
+class _ScriptResponse(_FakeResponse):
+    status = 200
+
+    def __init__(self, payload):
+        self.payload = payload
+
+    def read(self):
+        return json.dumps(self.payload).encode()
+
+
+SCRIPT_URL = "https://script.google.com/macros/s/abc/exec"
+
+
+@override_settings(EMAIL_ENABLED=True, MAIL_WEBHOOK_URL=SCRIPT_URL, MAIL_WEBHOOK_SECRET="s3cret")
+def test_code_goes_through_the_gmail_script_when_set(user, monkeypatch):
+    sent = []
+
+    def fake_urlopen(request, timeout):
+        sent.append(json.loads(request.data))
+        return _ScriptResponse({"ok": True})
+
+    monkeypatch.setattr("apps.users.password_reset.urllib.request.urlopen", fake_urlopen)
+    APIClient().post(REQUEST, {"email": user.email}, format="json")
+    (body,) = sent
+    assert body["secret"] == "s3cret" and body["to"] == user.email and _code(user) in body["text"]
+
+
+@override_settings(EMAIL_ENABLED=True, MAIL_WEBHOOK_URL=SCRIPT_URL, MAIL_WEBHOOK_SECRET="wrong")
+def test_script_refusal_is_logged_not_shown(user, monkeypatch, caplog):
+    monkeypatch.setattr(
+        "apps.users.password_reset.urllib.request.urlopen",
+        lambda request, timeout: _ScriptResponse({"ok": False, "error": "forbidden"}),
+    )
+    res = APIClient().post(REQUEST, {"email": user.email}, format="json")
+    assert res.status_code == 200
+    assert "Could not email" in caplog.text
+
+
+@override_settings(EMAIL_ENABLED=True, MAIL_WEBHOOK_URL="https://evil.example.com/x", MAIL_WEBHOOK_SECRET="s")
+def test_script_url_must_be_google(user, monkeypatch):
+    called = []
+    monkeypatch.setattr("apps.users.password_reset.urllib.request.urlopen", lambda *a, **k: called.append(1))
+    assert APIClient().post(REQUEST, {"email": user.email}, format="json").status_code == 200
+    assert called == []
+
+
 @override_settings(EMAIL_ENABLED=True, BREVO_API_KEY="test-key")
 def test_failed_email_still_answers_and_keeps_the_code(user, monkeypatch):
     def broken(*args, **kwargs):

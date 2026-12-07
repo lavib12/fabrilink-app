@@ -75,6 +75,10 @@ def _send_email(to: str, subject: str, text: str) -> None:
     Render's free plan blocks outgoing SMTP ports, so the HTTPS API is what works there.
     """
     api_key = getattr(settings, "BREVO_API_KEY", "")
+    webhook = getattr(settings, "MAIL_WEBHOOK_URL", "")
+    if not api_key and webhook:
+        _send_via_webhook(webhook, to, subject, text)
+        return
     if not api_key:
         send_mail(subject=subject, message=text, from_email=settings.DEFAULT_FROM_EMAIL, recipient_list=[to])
         return
@@ -97,6 +101,23 @@ def _send_email(to: str, subject: str, text: str) -> None:
     with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 - fixed https URL
         if response.status >= 300:
             raise RuntimeError(f"Brevo answered {response.status}")
+
+
+def _send_via_webhook(url: str, to: str, subject: str, text: str) -> None:
+    """Send through a Google Apps Script web app that mails from the owner's Gmail.
+
+    The script refuses any request without the shared secret (MAIL_WEBHOOK_SECRET).
+    """
+    if not url.startswith("https://script.google.com/"):
+        raise RuntimeError("MAIL_WEBHOOK_URL must be a Google Apps Script web app URL")
+    body = json.dumps(
+        {"secret": settings.MAIL_WEBHOOK_SECRET, "to": to, "subject": subject, "text": text}
+    ).encode()
+    request = urllib.request.Request(url, data=body, method="POST", headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(request, timeout=15) as response:  # noqa: S310 - checked https URL
+        answer = json.loads(response.read() or b"{}")
+    if not answer.get("ok"):
+        raise RuntimeError(f"Mail script refused: {answer.get('error', 'no answer')}")
 
 
 def confirm_reset(email: str, code: str, new_password: str) -> None:

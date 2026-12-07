@@ -56,8 +56,11 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0
 # BREVO_API_KEY to send over HTTPS; SMTP (EMAIL_HOST + password) works on paid plans.
 # With neither, admins pass reset codes on by phone from the app.
 BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+# Or a Google Apps Script web app that mails from the owner's Gmail (see docs/mail-script.gs).
+MAIL_WEBHOOK_URL = os.getenv("MAIL_WEBHOOK_URL", "")
+MAIL_WEBHOOK_SECRET = os.getenv("MAIL_WEBHOOK_SECRET", "")
 SMTP_ENABLED = bool(os.getenv("EMAIL_HOST") and os.getenv("EMAIL_HOST_PASSWORD"))
-EMAIL_ENABLED = bool(BREVO_API_KEY) or SMTP_ENABLED
+EMAIL_ENABLED = bool(BREVO_API_KEY) or bool(MAIL_WEBHOOK_URL and MAIL_WEBHOOK_SECRET) or SMTP_ENABLED
 EMAIL_TIMEOUT = 10  # never let a slow mail server hang a request
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "FabriLink <no-reply@fabrilink.com.bd>")
 if SMTP_ENABLED:

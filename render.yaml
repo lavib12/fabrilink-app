@@ -28,6 +28,11 @@ services:
       # (brevo.com, free 300/day) in the Environment tab; it is used before SMTP.
       - key: BREVO_API_KEY
         sync: false
+      # Or mail from the owner's Gmail through a Google Apps Script (docs/mail-script.gs).
+      - key: MAIL_WEBHOOK_URL
+        sync: false
+      - key: MAIL_WEBHOOK_SECRET
+        sync: false
       # SMTP fallback (works only on a paid Render plan).
       - key: EMAIL_HOST
         value: smtp.gmail.com
