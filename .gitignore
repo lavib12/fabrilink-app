@@ -12,6 +12,9 @@ downloads/
 eggs/
 .eggs/
 lib/
+# App source, not a Python build folder.
+!mobile/src/lib/
+!frontend/src/lib/
 lib64/
 parts/
 sdist/
