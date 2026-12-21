@@ -268,6 +268,12 @@ class OrderStatusUpdateView(APIView):
                 raise PermissionDeniedError(
                     "You do not have permission to change this order's status."
                 )
+            # Once money has been sent, cancelling means a refund, which FabriLink handles.
+            if order.payment_submissions.filter(status__in=("SUBMITTED", "VERIFIED")).exists():
+                raise PermissionDeniedError(
+                    "You have already paid for this order. Contact FabriLink to cancel it and get a refund.",
+                    code="paid_order_cancel",
+                )
 
         transition_order_status(
             order_id=str(order.id),

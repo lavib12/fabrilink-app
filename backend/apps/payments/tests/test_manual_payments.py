@@ -195,6 +195,16 @@ def test_unpaid_order_can_be_cancelled_and_restocks(world):
     assert world["roll"].available_yards == Decimal("200")
 
 
+def test_buyer_cannot_cancel_after_sending_money_but_admin_can(world):
+    order = world["order"]("BKASH")
+    assert _client(world["buyer_user"]).post(_url(order), _bkash(order), format="json").status_code == 201
+    cancel = {"status": "CANCELLED"}
+    res = _client(world["buyer_user"]).patch(f"/api/v1/orders/{order.id}/status/", cancel, format="json")
+    assert res.status_code == 403
+    res = _client(world["admin"]).patch(f"/api/v1/orders/{order.id}/status/", cancel, format="json")
+    assert res.status_code == 200
+
+
 def test_accounts_endpoint_returns_admin_settings(world):
     s = PaymentSettings.load()
     s.bkash_number = "01811111111"

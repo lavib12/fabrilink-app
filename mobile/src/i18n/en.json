@@ -277,6 +277,7 @@
     "yourItemsTotal": "Your items total",
     "fabrilinkCharges": "FabriLink charges (6% fee, cutting, VAT)",
     "yourPayout": "You receive",
+    "paidCancelNote": "You have already paid for this order. To cancel it and get a refund, contact FabriLink.",
     "chargesNote": "FabriLink keeps a 6% fee, the cutting fee (৳150 + ৳5 per yard for each roll) and 15% VAT on those two. The buyer pays only the fabric price and delivery.",
     "itemMeta": "{{code}}, {{color}}",
     "paymentMethod": "Payment method"

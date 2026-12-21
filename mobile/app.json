@@ -10,6 +10,7 @@
       "checkAutomatically": "ON_LOAD",
       "fallbackToCacheTimeout": 0
     },
+    "icon": "./assets/icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -21,6 +22,10 @@
     },
     "android": {
       "package": "com.fabrilink.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B6E69"
+      },
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO"
@@ -28,7 +33,8 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-router",
@@ -39,7 +45,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#17262B"
+          "backgroundColor": "#17262B",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160
         }
       ],
       [

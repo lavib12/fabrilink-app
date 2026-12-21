@@ -132,11 +132,17 @@ export default function OrderDetailScreen() {
         </Card>
 
         {isBuyer && canBuyerCancel(o.status) ? (
-          <Button
-            title={t("orderActions.cancelOrder", { status: "" })}
-            variant="ghost"
-            onPress={() => setSheet({ status: "CANCELLED", only: ["CANCELLED"] })}
-          />
+          o.payment_status === "SUBMITTED" || o.payment_status === "VERIFIED" ? (
+            <Text variant="caption" muted style={{ textAlign: "center" }}>
+              {t("orders.paidCancelNote")}
+            </Text>
+          ) : (
+            <Button
+              title={t("orderActions.cancelOrder", { status: "" })}
+              variant="ghost"
+              onPress={() => setSheet({ status: "CANCELLED", only: ["CANCELLED"] })}
+            />
+          )
         ) : null}
         <View style={{ height: spacing.xl }} />
       </ScrollView>
