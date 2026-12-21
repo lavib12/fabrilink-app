@@ -1,0 +1,17 @@
+# EAS uploads with these rules instead of .gitignore, so the git-ignored
+# google-services.json (Firebase, needed for Android push) reaches the build.
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+ios/
+android/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+.env
+.env.local
+coverage/

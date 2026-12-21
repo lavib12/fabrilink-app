@@ -17,6 +17,7 @@ import { AppState, Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useOtaUpdates } from "@/hooks/useOtaUpdates";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { installWebAlert } from "@/lib/webAlert";
 import { queryClient } from "@/queryClient";
 import { useAuth } from "@/store/auth";
@@ -43,6 +44,7 @@ export default function RootLayout() {
   const { t } = useTranslation();
   useAppFocusRefetch();
   useOtaUpdates();
+  usePushNotifications();
 
   const [fontsLoaded, fontError] = useFonts({
     HindSiliguri_400Regular,

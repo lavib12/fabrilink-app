@@ -3,7 +3,7 @@
     "name": "FabriLink",
     "slug": "fabrilink-mobile",
     "scheme": "fabrilink",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "runtimeVersion": { "policy": "appVersion" },
     "updates": {
       "url": "https://u.expo.dev/3e6cb572-5fe3-4dba-9a31-2465059c09d5",
@@ -57,6 +57,14 @@
         }
       ],
       "expo-font",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0B6E69",
+          "defaultChannel": "default"
+        }
+      ],
       [
         "expo-image-picker",
         {

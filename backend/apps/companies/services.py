@@ -67,6 +67,10 @@ def verify_company(
         company.user.save(update_fields=["is_verified"])
 
     company.save()
+
+    from apps.notifications.events import company_reviewed
+
+    company_reviewed(company, action)
     return company
 
 

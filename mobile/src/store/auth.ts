@@ -5,6 +5,7 @@ import { authApi, type RegisterInput } from "@/api/endpoints/auth";
 import { tokenStorage } from "@/api/tokenStorage";
 import type { AuthPayload, User } from "@/api/types";
 import i18n from "@/i18n";
+import { unregisterForPush } from "@/lib/push";
 import { queryClient } from "@/queryClient";
 
 type Status = "loading" | "authenticated" | "anonymous";
@@ -76,6 +77,7 @@ export const useAuth = create<AuthState>()((set, get) => {
     },
 
     async logout() {
+      await unregisterForPush();
       const { refresh } = await tokenStorage.load();
       try {
         await authApi.logout(refresh);

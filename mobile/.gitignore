@@ -13,3 +13,5 @@ android/
 .env
 .env.local
 coverage/
+
+google-services.json

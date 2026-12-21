@@ -58,6 +58,11 @@ local use, and the live server has different passwords.
   `docs/mail-script.gs` (`MAIL_WEBHOOK_URL`, `MAIL_WEBHOOK_SECRET` on Render). The limit is
   about 100 emails a day. Admins can also read open codes in the app.
 - Secrets live only in Render's Environment tab. The owner pastes them there.
+- Push notifications go through Expo's push service (`backend/apps/notifications`). Android
+  needs Firebase project `fabrilink-dad5f`: its FCM V1 key is uploaded on expo.dev
+  (Credentials), and `mobile/google-services.json` is git-ignored but sent to EAS through
+  `mobile/.easignore`. On a new PC, download that file again from the Firebase console.
+  Push code is native, so it needs a new APK (app version 1.1.0+); never send it by OTA to 1.0.0.
 - bKash, Nagad and bank transfer are manual (Send Money plus transaction ID). Checkout hides
   each one until an admin saves its account under "Payment receiving accounts".
 
