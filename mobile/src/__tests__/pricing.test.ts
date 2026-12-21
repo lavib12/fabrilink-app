@@ -1,15 +1,8 @@
-import { estimateFees, roundHalfEven2 } from "@/lib/pricing";
+import { estimateFees, roundHalfEven2, sellerCharges } from "@/lib/pricing";
 
 describe("estimateFees (mirrors calculate_order_fees)", () => {
-  it("matches the backend for 20 yd at ৳200", () => {
-    expect(estimateFees([{ yards: 20, pricePerYard: 200 }])).toEqual({
-      fabric: 4000,
-      commission: 240,
-      cutting: 250, // 150 + 20 × 5
-      delivery: 120,
-      vat: 73.5, // (240 + 250) × 0.15
-      total: 4683.5,
-    });
+  it("charges the buyer only fabric and delivery", () => {
+    expect(estimateFees([{ yards: 20, pricePerYard: 200 }])).toEqual({ fabric: 4000, delivery: 120, total: 4120 });
   });
 
   it("sums several lines and charges one delivery", () => {
@@ -18,11 +11,8 @@ describe("estimateFees (mirrors calculate_order_fees)", () => {
       { yards: 15.5, pricePerYard: 320 },
     ]);
     expect(fees.fabric).toBe(7460);
-    expect(fees.cutting).toBe(277.5);
     expect(fees.delivery).toBe(120);
-    expect(fees.total).toBe(
-      roundHalfEven2(fees.fabric + fees.commission + fees.cutting + fees.delivery + fees.vat)
-    );
+    expect(fees.total).toBe(7580);
   });
 
   it("is all zeros for an empty selection", () => {
@@ -31,6 +21,16 @@ describe("estimateFees (mirrors calculate_order_fees)", () => {
   });
 });
 
+describe("sellerCharges (mirrors seller_charges)", () => {
+  it("takes the fee, cutting and VAT from the seller", () => {
+    expect(sellerCharges(3900, 10)).toEqual({ commission: 234, cutting: 200, vat: 65.1, payout: 3400.9 });
+    expect(sellerCharges(4000, 20).payout).toBe(3436.5);
+  });
+
+  it("never pays out less than zero", () => {
+    expect(sellerCharges(100, 1).payout).toBe(0);
+  });
+});
 describe("roundHalfEven2 (Python Decimal default rounding)", () => {
   it.each([
     [0.125, 0.12],

@@ -97,3 +97,14 @@ def test_hub_can_update_order_status(api_client, hub_user, sample_order):
     assert data["status"] == "CUTTING"
     assert len(data["tracking_events"]) >= 2
     assert data["tracking_events"][-1]["to_status"] == "CUTTING"
+
+def test_only_the_seller_and_admins_see_the_seller_payout(
+    api_client, admin_user, mill_company, buyer_company, sample_order
+):
+    url = f"/api/v1/orders/{sample_order.id}/"
+    for user, sees in ((buyer_company.user, False), (mill_company.user, True), (admin_user, True)):
+        api_client.force_authenticate(user=user)
+        item = api_client.get(url).json()["data"]["items"][0]
+        assert ("factory_payout_amount" in item) is sees
+        if sees:
+            assert item["factory_payout_amount"] == "3436.50"

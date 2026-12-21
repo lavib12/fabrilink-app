@@ -13,19 +13,29 @@ function toRows(fees: Fees | FeeEstimate) {
   if ("items_subtotal" in fees) {
     return {
       fabric: toNumber(fees.items_subtotal),
-      commission: toNumber(fees.platform_commission_fee),
-      cutting: toNumber(fees.cutting_fee),
       delivery: toNumber(fees.delivery_fee),
-      vat: toNumber(fees.vat_tax_amount),
       total: toNumber(fees.total_amount),
     };
   }
   return fees;
 }
 
-export function FeeBreakdown({ fees, estimate = false }: { fees: Fees | FeeEstimate; estimate?: boolean }) {
+/**
+ * What the buyer pays: fabric plus delivery. With `showSellerCharges` (admins), it also
+ * lists what FabriLink takes from the sellers on this order.
+ */
+export function FeeBreakdown({
+  fees,
+  estimate = false,
+  showSellerCharges = false,
+}: {
+  fees: Fees | FeeEstimate;
+  estimate?: boolean;
+  showSellerCharges?: boolean;
+}) {
   const { t } = useTranslation();
   const r = toRows(fees);
+  const seller = showSellerCharges && "items_subtotal" in fees ? fees : null;
   return (
     <View style={{ gap: 2 }}>
       {estimate ? (
@@ -34,12 +44,17 @@ export function FeeBreakdown({ fees, estimate = false }: { fees: Fees | FeeEstim
         </Text>
       ) : null}
       <KeyValue label={t("fees.fabric")} value={formatBDT(r.fabric, 2)} />
-      <KeyValue label={t("fees.commission")} value={formatBDT(r.commission, 2)} />
-      <KeyValue label={t("fees.cutting")} value={formatBDT(r.cutting, 2)} />
       <KeyValue label={t("fees.delivery")} value={formatBDT(r.delivery, 2)} />
-      <KeyValue label={t("fees.vat")} value={formatBDT(r.vat, 2)} />
       <Divider />
       <KeyValue label={estimate ? t("fees.estimatedTotal") : t("fees.total")} value={formatBDT(r.total, 2)} bold />
+      {seller ? (
+        <View style={{ gap: 2, marginTop: spacing.md }}>
+          <Text variant="label">{t("fees.sellerChargesTitle")}</Text>
+          <KeyValue label={t("fees.commission")} value={formatBDT(toNumber(seller.platform_commission_fee), 2)} />
+          <KeyValue label={t("fees.cutting")} value={formatBDT(toNumber(seller.cutting_fee), 2)} />
+          <KeyValue label={t("fees.vat")} value={formatBDT(toNumber(seller.vat_tax_amount), 2)} />
+        </View>
+      ) : null}
     </View>
   );
 }

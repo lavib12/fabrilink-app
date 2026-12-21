@@ -10,7 +10,8 @@ import { PaymentPanel } from "@/components/PaymentPanel";
 import { OrderTimeline, StatusBadge } from "@/components/orders";
 import { Button, Card, Divider, ErrorState, KeyValue, LoadingState, Row, Text } from "@/components/ui";
 import { useOrder } from "@/hooks/queries";
-import { formatBDT, formatDateTime, formatNumber } from "@/lib/format";
+import { itemPayout } from "@/lib/factoryStats";
+import { formatBDT, formatDateTime, formatNumber, toNumber } from "@/lib/format";
 import { canBuyerCancel, nextPipelineStatus } from "@/lib/orderStatus";
 import { useAuth } from "@/store/auth";
 import { spacing, useTheme } from "@/theme";
@@ -31,6 +32,8 @@ export default function OrderDetailScreen() {
   const isOps = user?.role === "HUB_STAFF" || user?.role === "ADMIN";
   const isBuyer = user?.role === "BUYER";
   const next = nextPipelineStatus(o.status);
+  const itemsTotal = o.items.reduce((s, i) => s + toNumber(i.subtotal), 0);
+  const payoutTotal = o.items.reduce((s, i) => s + itemPayout(i), 0);
 
   return (
     <>
@@ -109,15 +112,17 @@ export default function OrderDetailScreen() {
         {/* Factories only see their own line items, so the order-level fees don't apply to them. */}
         {user?.role !== "FACTORY" ? (
           <Card>
-            <FeeBreakdown fees={o} />
+            <FeeBreakdown fees={o} showSellerCharges={user?.role === "ADMIN"} />
           </Card>
         ) : (
-          <Card>
-            <KeyValue
-              label={t("orders.yourItemsTotal")}
-              value={formatBDT(o.items.reduce((s, i) => s + Number(i.subtotal), 0), 2)}
-              bold
-            />
+          <Card style={{ gap: 2 }}>
+            <KeyValue label={t("orders.yourItemsTotal")} value={formatBDT(itemsTotal, 2)} />
+            <KeyValue label={t("orders.fabrilinkCharges")} value={`− ${formatBDT(itemsTotal - payoutTotal, 2)}`} />
+            <Divider />
+            <KeyValue label={t("orders.yourPayout")} value={formatBDT(payoutTotal, 2)} bold />
+            <Text variant="caption" muted style={{ marginTop: spacing.xs }}>
+              {t("orders.chargesNote")}
+            </Text>
           </Card>
         )}
 

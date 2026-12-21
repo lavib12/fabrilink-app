@@ -77,10 +77,29 @@ STATUS_EVENT_TITLES = {
 }
 
 
-def calculate_order_fees(subtotal: Decimal, total_yards: Decimal) -> dict[str, Decimal]:
-    """Calculates all itemized fees, platform commission, courier, and Bangladesh VAT."""
-    if total_yards <= 0:
-        zero = Decimal("0.00")
+def seller_charges(line_total: Decimal, yards: Decimal) -> dict[str, Decimal]:
+    """
+    What FabriLink keeps from the seller for one roll cut: the 6% platform fee, the
+    cutting fee (each roll is cut on its own), and 15% VAT on those two. The rest is
+    the seller's payout. The buyer pays none of these.
+    """
+    cents = Decimal("0.01")
+    commission = (line_total * COMMISSION_RATE).quantize(cents)
+    cutting = (BASE_CUTTING_FEE + (yards * PER_YARD_CUTTING_FEE)).quantize(cents)
+    vat = ((commission + cutting) * BD_VAT_RATE).quantize(cents)
+    payout = max(line_total - commission - cutting - vat, Decimal("0.00")).quantize(cents)
+    return {"commission": commission, "cutting": cutting, "vat": vat, "payout": payout}
+
+
+def calculate_order_fees(lines: list[tuple[Decimal, Decimal]]) -> dict[str, Decimal]:
+    """
+    Order totals from (yards, line_total) pairs. The buyer pays the fabric price plus
+    delivery. The platform fee, cutting fee and VAT are recorded on the order too, but
+    they come out of the sellers' payouts (see `seller_charges`), not the buyer's bill.
+    """
+    zero = Decimal("0.00")
+    lines = [(y, t) for y, t in lines if y > 0]
+    if not lines:
         return {
             "items_subtotal": zero,
             "platform_commission_fee": zero,
@@ -89,11 +108,13 @@ def calculate_order_fees(subtotal: Decimal, total_yards: Decimal) -> dict[str, D
             "vat_tax_amount": zero,
             "total_amount": zero,
         }
-    commission = (subtotal * COMMISSION_RATE).quantize(Decimal("0.01"))
-    cutting = (BASE_CUTTING_FEE + (total_yards * PER_YARD_CUTTING_FEE)).quantize(Decimal("0.01"))
+    subtotal = sum((t for _, t in lines), zero)
+    charges = [seller_charges(t, y) for y, t in lines]
+    commission = sum((c["commission"] for c in charges), zero)
+    cutting = sum((c["cutting"] for c in charges), zero)
+    vat = sum((c["vat"] for c in charges), zero)
     delivery = STANDARD_DELIVERY_FEE
-    vat = ((commission + cutting) * BD_VAT_RATE).quantize(Decimal("0.01"))
-    total = (subtotal + commission + cutting + delivery + vat).quantize(Decimal("0.01"))
+    total = (subtotal + delivery).quantize(Decimal("0.01"))
 
     return {
         "items_subtotal": subtotal.quantize(Decimal("0.01")),
@@ -275,7 +296,6 @@ def checkout_cart(
         .order_by("id")
     }
 
-    subtotal = Decimal("0.00")
     total_yards = Decimal("0.00")
     lines = []
     for item in cart_items:
@@ -286,11 +306,10 @@ def checkout_cart(
         validate_roll_breakdown(roll, item.requested_yards)
 
         line_total = (item.requested_yards * roll.price_per_yard).quantize(Decimal("0.01"))
-        subtotal += line_total
         total_yards += item.requested_yards
         lines.append((roll, item.requested_yards, roll.price_per_yard, line_total))
 
-    fees = calculate_order_fees(subtotal, total_yards)
+    fees = calculate_order_fees([(yards, line_total) for _, yards, _, line_total in lines])
 
     if payment_method == "B2B_CREDIT":
         _assert_credit_available(buyer, fees["total_amount"])
@@ -336,7 +355,7 @@ def checkout_cart(
             subtotal=line_total,
             min_cut_length_snapshot=roll.min_cut_length_yards,
             remaining_yards_snapshot=roll.available_yards,
-            factory_payout_amount=line_total,
+            factory_payout_amount=seller_charges(line_total, yards)["payout"],
             status="PENDING",
         )
 

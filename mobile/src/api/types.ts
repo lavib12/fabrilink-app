@@ -441,6 +441,8 @@ export interface OrderItem {
   requested_yards: string;
   unit_price: string;
   subtotal: string;
+  /** Sent to the seller and admins only: what the seller receives after FabriLink's charges. */
+  factory_payout_amount?: string;
   status: string;
 }
 

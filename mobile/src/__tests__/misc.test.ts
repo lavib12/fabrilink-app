@@ -60,18 +60,25 @@ describe("routing", () => {
 describe("computeFactoryKpis", () => {
   const roll = (status: FabricRollListItem["status"], yards: string) =>
     ({ status, available_yards: yards }) as FabricRollListItem;
-  const order = (status: Order["status"], subtotals: string[]) =>
-    ({ status, items: subtotals.map((s) => ({ subtotal: s })) }) as unknown as Order;
+  const order = (status: Order["status"], subtotals: string[], payouts?: string[]) =>
+    ({
+      status,
+      items: subtotals.map((s, i) => ({ subtotal: s, factory_payout_amount: payouts?.[i] })),
+    }) as unknown as Order;
 
   it("counts only listed stock and the factory's own non-cancelled line items", () => {
     const k = computeFactoryKpis(
       [roll("ACTIVE", "100"), roll("RESERVED_PARTIAL", "40.5"), roll("SOLD_OUT", "0"), roll("DRAFT", "30")],
-      [order("PAID_CREDIT_APPROVED", ["1000", "500"]), order("CANCELLED", ["9999"]), order("DELIVERED", ["250"])]
+      [
+        order("PAID_CREDIT_APPROVED", ["1000", "500"], ["781.6", "370.3"]),
+        order("CANCELLED", ["9999"], ["9000"]),
+        order("DELIVERED", ["250"]), // older order: no payout figure, so the full price
+      ]
     );
     expect(k.yardsListed).toBe(140.5);
     expect(k.activeRolls).toBe(2);
     expect(k.grossRevenue).toBe(1750);
-    expect(k.netPayout).toBeCloseTo(1645);
+    expect(k.netPayout).toBeCloseTo(781.6 + 370.3 + 250);
     expect(k.awaitingPickup).toBe(1);
     expect(k.completedOrders).toBe(1);
   });

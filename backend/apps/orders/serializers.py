@@ -86,8 +86,19 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "requested_yards",
             "unit_price",
             "subtotal",
+            "factory_payout_amount",
             "status",
         ]
+
+    def to_representation(self, instance):
+        # What the seller receives after FabriLink's charges is between FabriLink and
+        # the seller, so buyers don't see it.
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if getattr(user, "role", None) not in ("FACTORY", "ADMIN") and not getattr(user, "is_staff", False):
+            data.pop("factory_payout_amount", None)
+        return data
 
 
 class OrderTrackingEventSerializer(serializers.ModelSerializer):

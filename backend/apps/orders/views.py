@@ -87,9 +87,12 @@ class CartView(APIView):
         items = list(cart.items.select_related("fabric_roll").all())
         items_serializer = CartItemSerializer(items, many=True)
 
-        subtotal = sum((item.requested_yards * item.unit_price for item in items), Decimal("0.00"))
-        total_yards = sum((item.requested_yards for item in items), Decimal("0.00"))
-        fees = calculate_order_fees(subtotal, total_yards)
+        fees = calculate_order_fees(
+            [
+                (item.requested_yards, (item.requested_yards * item.unit_price).quantize(Decimal("0.01")))
+                for item in items
+            ]
+        )
 
         return Response(
             {
@@ -213,7 +216,7 @@ class CheckoutView(APIView):
                     if order.status == OrderStatusChoices.REQUESTED
                     else "Order created and payment authorized successfully."
                 ),
-                "data": OrderDetailSerializer(order).data,
+                "data": OrderDetailSerializer(order, context={"request": request}).data,
             },
             status=status.HTTP_201_CREATED,
         )
@@ -230,7 +233,7 @@ class OrderListView(APIView):
         if status_filter:
             orders = orders.filter(status=status_filter)
 
-        serializer = OrderDetailSerializer(orders, many=True)
+        serializer = OrderDetailSerializer(orders, many=True, context={"request": request})
         return Response({"success": True, "data": serializer.data})
 
 
@@ -242,7 +245,7 @@ class OrderDetailView(APIView):
         order = _scoped_orders(request.user).filter(id=order_id).first()
         if not order:
             raise NotFoundError("Order not found.")
-        return Response({"success": True, "data": OrderDetailSerializer(order).data})
+        return Response({"success": True, "data": OrderDetailSerializer(order, context={"request": request}).data})
 
 
 class OrderStatusUpdateView(APIView):
@@ -275,4 +278,4 @@ class OrderStatusUpdateView(APIView):
         )
 
         fresh_order = _scoped_orders(request.user).get(id=order.id)
-        return Response({"success": True, "data": OrderDetailSerializer(fresh_order).data})
+        return Response({"success": True, "data": OrderDetailSerializer(fresh_order, context={"request": request}).data})

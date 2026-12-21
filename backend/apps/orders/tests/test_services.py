@@ -6,7 +6,9 @@ from apps.catalog.models import FabricCategory, FabricRoll, FabricType
 from apps.companies.models import Company, CompanyTypeChoices
 from apps.orders.services import (
     add_item_to_cart,
+    calculate_order_fees,
     checkout_cart,
+    seller_charges,
     validate_roll_breakdown,
 )
 from apps.users.models import RoleChoices, User
@@ -101,3 +103,37 @@ def test_add_to_cart_and_checkout_flow(buyer_company, fabric_roll):
     fabric_roll.refresh_from_db()
     assert fabric_roll.available_yards == Decimal("75.00")
     assert fabric_roll.status == "RESERVED_PARTIAL"
+
+
+def test_seller_pays_the_platform_charges():
+    # 10 yd at 390: fee 234, cutting 150 + 50 = 200, VAT 15% of 434 = 65.10
+    c = seller_charges(Decimal("3900.00"), Decimal("10"))
+    assert c == {
+        "commission": Decimal("234.00"),
+        "cutting": Decimal("200.00"),
+        "vat": Decimal("65.10"),
+        "payout": Decimal("3400.90"),
+    }
+
+
+def test_seller_payout_never_goes_below_zero():
+    assert seller_charges(Decimal("100.00"), Decimal("1"))["payout"] == Decimal("0.00")
+
+
+def test_buyer_pays_fabric_and_delivery_only():
+    fees = calculate_order_fees([(Decimal("10"), Decimal("3900.00")), (Decimal("5"), Decimal("1000.00"))])
+    assert fees["items_subtotal"] == Decimal("4900.00")
+    assert fees["delivery_fee"] == Decimal("120.00")
+    assert fees["total_amount"] == Decimal("5020.00")
+    # Each roll is cut on its own, so each pays its own base cutting fee.
+    assert fees["cutting_fee"] == Decimal("200.00") + Decimal("175.00")
+    assert fees["platform_commission_fee"] == Decimal("234.00") + Decimal("60.00")
+
+
+@pytest.mark.django_db
+def test_checkout_records_seller_payout(buyer_company, fabric_roll):
+    add_item_to_cart(buyer=buyer_company, roll_id=str(fabric_roll.id), requested_yards=Decimal("20.00"))
+    order = checkout_cart(buyer=buyer_company, payment_method="BKASH")
+    # 20 yd x 200 = 4000; fee 240, cutting 250, VAT 73.50
+    assert order.total_amount == Decimal("4120.00")
+    assert order.items.first().factory_payout_amount == Decimal("3436.50")
