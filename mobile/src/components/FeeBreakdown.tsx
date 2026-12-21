@@ -35,7 +35,11 @@ export function FeeBreakdown({
 }) {
   const { t } = useTranslation();
   const r = toRows(fees);
-  const seller = showSellerCharges && "items_subtotal" in fees ? fees : null;
+  const server = "items_subtotal" in fees ? fees : null;
+  // Orders placed before sellers paid FabriLink's charges billed them to the buyer;
+  // show those lines so the rows still add up to the total.
+  const buyerPaidCharges = server !== null && r.total - r.fabric - r.delivery > 0.005;
+  const seller = showSellerCharges && server && !buyerPaidCharges ? server : null;
   return (
     <View style={{ gap: 2 }}>
       {estimate ? (
@@ -44,7 +48,16 @@ export function FeeBreakdown({
         </Text>
       ) : null}
       <KeyValue label={t("fees.fabric")} value={formatBDT(r.fabric, 2)} />
+      {buyerPaidCharges && server ? (
+        <>
+          <KeyValue label={t("fees.commission")} value={formatBDT(toNumber(server.platform_commission_fee), 2)} />
+          <KeyValue label={t("fees.cutting")} value={formatBDT(toNumber(server.cutting_fee), 2)} />
+        </>
+      ) : null}
       <KeyValue label={t("fees.delivery")} value={formatBDT(r.delivery, 2)} />
+      {buyerPaidCharges && server ? (
+        <KeyValue label={t("fees.vat")} value={formatBDT(toNumber(server.vat_tax_amount), 2)} />
+      ) : null}
       <Divider />
       <KeyValue label={estimate ? t("fees.estimatedTotal") : t("fees.total")} value={formatBDT(r.total, 2)} bold />
       {seller ? (
