@@ -1,5 +1,5 @@
 import { apiClient } from "../client";
-import type { BuyerSummary, Company, FactoryStore, Verification } from "../types";
+import type { AddressInput, BuyerSummary, Company, CompanyAddress, FactoryStore, Verification } from "../types";
 
 export interface KycUpdate {
   name?: string;
@@ -25,6 +25,20 @@ export const companiesApi = {
   async updateKyc(input: KycUpdate): Promise<Company> {
     const res = await apiClient.patch("/companies/my-company/", input);
     return res.data.data;
+  },
+  async addresses(): Promise<CompanyAddress[]> {
+    const res = await apiClient.get("/companies/addresses/");
+    return res.data.data;
+  },
+  /** Adds an address, or changes the one with this id. */
+  async saveAddress(id: string | undefined, input: AddressInput): Promise<CompanyAddress> {
+    const res = id
+      ? await apiClient.patch(`/companies/addresses/${id}/`, input)
+      : await apiClient.post("/companies/addresses/", input);
+    return res.data.data;
+  },
+  async deleteAddress(id: string): Promise<void> {
+    await apiClient.delete(`/companies/addresses/${id}/`);
   },
   async buyers(): Promise<BuyerSummary[]> {
     const res = await apiClient.get("/companies/buyers/");

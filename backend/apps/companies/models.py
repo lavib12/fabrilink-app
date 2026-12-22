@@ -77,11 +77,14 @@ class AddressTypeChoices(models.TextChoices):
 class CompanyAddress(UUIDModel, TimeStampedModel):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="addresses")
     address_type = models.CharField(max_length=30, choices=AddressTypeChoices.choices)
+    # Who receives the parcel, when that isn't the account holder.
+    contact_name = models.CharField(max_length=120, blank=True)
+    contact_phone = models.CharField(max_length=20, blank=True)
     division = models.CharField(max_length=50)
     district = models.CharField(max_length=50)
     upazila_thana = models.CharField(max_length=100)
     street_address = models.TextField()
-    postal_code = models.CharField(max_length=20)
+    postal_code = models.CharField(max_length=20, blank=True)
     landmark = models.CharField(max_length=255, blank=True)
     gps_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     gps_lng = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
@@ -90,6 +93,16 @@ class CompanyAddress(UUIDModel, TimeStampedModel):
     class Meta:
         verbose_name = "Company Address"
         verbose_name_plural = "Company Addresses"
+
+    @property
+    def one_line(self) -> str:
+        parts = [self.street_address, self.landmark, self.upazila_thana, self.district, self.division]
+        out: list[str] = []
+        for part in (p.strip() for p in parts):
+            # "Dhaka, Dhaka" (district and division) reads better once.
+            if part and (not out or out[-1] != part):
+                out.append(part)
+        return ", ".join(out)
 
     def __str__(self):
         return f"{self.company.name} - {self.get_address_type_display()} ({self.district})"

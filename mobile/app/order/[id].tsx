@@ -95,6 +95,7 @@ export default function OrderDetailScreen() {
         {o.delivery_notes || o.delivery_by ? (
           <Card style={{ gap: spacing.sm }}>
             <Text variant="subheading">{t("delivery.title")}</Text>
+            {o.recipient_name ? <Text variant="label">{o.recipient_name}</Text> : null}
             {o.delivery_notes ? <Text>{o.delivery_notes}</Text> : null}
             {/* The buyer isn't told who brings it: that could reveal the seller. */}
             {o.delivery_by && !isBuyer ? <Text muted>{t(`delivery.by.${o.delivery_by}`)}</Text> : null}

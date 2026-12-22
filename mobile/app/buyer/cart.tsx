@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Alert, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
 import type { CartItem, Fees, PaymentMethod } from "@/api/types";
+import { AddressPicker, useDeliveryAddress } from "@/components/AddressPicker";
 import { FeeBreakdown } from "@/components/FeeBreakdown";
 import { PaymentMethodPicker } from "@/components/PaymentMethodPicker";
 import { Button, Card, ColorDot, EmptyState, ErrorState, ListSkeleton, Row, Sheet, Text, TextField } from "@/components/ui";
@@ -15,7 +16,6 @@ import { formatBDT, formatNumber, toNumber } from "@/lib/format";
 import { isGatewayMethod, openOnlinePayment } from "@/lib/onlinePayment";
 import { showPurchaseError } from "@/lib/purchaseErrors";
 import { needsKyc } from "@/lib/routing";
-import { isDeliveryAddress } from "@/lib/schemas";
 import { useAuth } from "@/store/auth";
 import { MIN_TOUCH, spacing, useTheme } from "@/theme";
 
@@ -29,8 +29,7 @@ export default function CartScreen() {
   const gatewayLive = useGatewayLive();
   const [payment, setPayment] = useState<PaymentMethod>("BKASH");
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [address, setAddress] = useState("");
-  const [addressError, setAddressError] = useState<string>();
+  const delivery = useDeliveryAddress(user?.role === "BUYER");
   const [editing, setEditing] = useState<CartItem | null>(null);
 
   if (cart.isPending) return <ListSkeleton rows={3} />;
@@ -63,15 +62,15 @@ export default function CartScreen() {
       router.push("/pending-approval");
       return;
     }
-    if (!isDeliveryAddress(address)) {
-      setAddressError(t("checkout.addressRequired"));
+    if (!delivery.selected) {
+      Alert.alert(t("address.title"), t("address.required"));
       scroll.current?.scrollTo({ y: 0, animated: true });
       return;
     }
     try {
       const order = await checkout.mutateAsync({
         payment_method: payment,
-        delivery_notes: address.trim(),
+        address_id: delivery.selected.id,
       });
       router.push({ pathname: "/order/[id]", params: { id: order.id } });
       if (isGatewayMethod(order.payment_method, gatewayLive)) void openOnlinePayment(order.id, t);
@@ -96,21 +95,7 @@ export default function CartScreen() {
           </Card>
         ) : null}
 
-        {/* First, so nobody misses it: without an address the order can't be delivered. */}
-        <Card>
-          <TextField
-            label={t("checkout.address")}
-            placeholder={t("checkout.addressPlaceholder")}
-            hint={t("checkout.addressHint")}
-            value={address}
-            onChangeText={(v) => {
-              setAddress(v);
-              setAddressError(undefined);
-            }}
-            error={addressError}
-            multiline
-          />
-        </Card>
+        <AddressPicker {...delivery} />
 
         {items.map((item) => (
           <Card key={item.id} style={{ gap: spacing.sm }}>

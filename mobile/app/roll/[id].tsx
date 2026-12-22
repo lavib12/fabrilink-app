@@ -7,6 +7,7 @@ import { Alert, Linking, ScrollView, StyleSheet, useWindowDimensions, View } fro
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { PaymentMethod, SampleStatus, SwatchSize } from "@/api/types";
+import { AddressPicker, useDeliveryAddress } from "@/components/AddressPicker";
 import { FeeBreakdown } from "@/components/FeeBreakdown";
 import { PaymentMethodPicker } from "@/components/PaymentMethodPicker";
 import { FabricSwatch } from "@/components/FabricSwatch";
@@ -27,7 +28,7 @@ import { formatBDT, formatNumber, toNumber } from "@/lib/format";
 import { isGatewayMethod, openOnlinePayment } from "@/lib/onlinePayment";
 import { estimateFees } from "@/lib/pricing";
 import { showPurchaseError } from "@/lib/purchaseErrors";
-import { isDeliveryAddress } from "@/lib/schemas";
+import { addressWithContact } from "@/lib/address";
 import { useAuth } from "@/store/auth";
 import { spacing, useTheme } from "@/theme";
 
@@ -49,8 +50,7 @@ export default function RollDetailScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [buyOpen, setBuyOpen] = useState(false);
   const [payment, setPayment] = useState<PaymentMethod>("BKASH");
-  const [address, setAddress] = useState("");
-  const [addressError, setAddressError] = useState<string>();
+  const delivery = useDeliveryAddress(Boolean(user));
   const [sampleOpen, setSampleOpen] = useState(false);
 
   const isBuyerUser = user?.role === "BUYER";
@@ -116,10 +116,8 @@ export default function RollDetailScreen() {
   };
 
   const onBuyNow = async () => {
-    if (!isDeliveryAddress(address)) {
-      setAddressError(t("checkout.addressRequired"));
-      // The field may be scrolled out of view, so say it in a dialog too.
-      Alert.alert(t("checkout.address"), t("checkout.addressRequired"));
+    if (!delivery.selected) {
+      Alert.alert(t("address.title"), t("address.required"));
       return;
     }
     try {
@@ -127,7 +125,7 @@ export default function RollDetailScreen() {
       // Check out ONLY this item; anything else in the cart stays there.
       const order = await checkout.mutateAsync({
         payment_method: payment,
-        delivery_notes: address.trim(),
+        address_id: delivery.selected.id,
         item_ids: [item.id],
       });
       setBuyOpen(false);
@@ -380,18 +378,7 @@ export default function RollDetailScreen() {
           />
         }
       >
-        <TextField
-          label={t("checkout.address")}
-          placeholder={t("checkout.addressPlaceholder")}
-          hint={t("checkout.addressHint")}
-          value={address}
-          onChangeText={(v) => {
-            setAddress(v);
-            setAddressError(undefined);
-          }}
-          error={addressError}
-          multiline
-        />
+        <AddressPicker {...delivery} />
         <FeeBreakdown fees={estimate} estimate />
         <Text variant="label">{t("checkout.paymentMethod")}</Text>
         <PaymentMethodPicker value={payment} onChange={setPayment} />
@@ -431,17 +418,21 @@ function SampleSheet({
   const create = useCreateSampleRequest();
   const [size, setSize] = useState<SwatchSize>("A4");
   const [notes, setNotes] = useState("");
-  const [address, setAddress] = useState("");
+  const delivery = useDeliveryAddress();
   const [error, setError] = useState<string | null>(null);
 
   const send = async () => {
     setError(null);
+    if (!delivery.selected) {
+      setError(t("address.required"));
+      return;
+    }
     try {
       await create.mutateAsync({
         fabric_roll: rollId,
         swatch_size: size,
         notes: notes.trim() || undefined,
-        delivery_address: address.trim() || undefined,
+        delivery_address: addressWithContact(delivery.selected),
       });
       onSent();
     } catch (err) {
@@ -471,13 +462,7 @@ function SampleSheet({
         placeholder={t("roll.sampleNotesPlaceholder")}
         multiline
       />
-      <TextField
-        label={t("roll.sampleAddress")}
-        value={address}
-        onChangeText={setAddress}
-        hint={t("roll.sampleAddressHint")}
-        multiline
-      />
+      <AddressPicker {...delivery} />
       {error ? (
         <Text color={colors.danger} accessibilityLiveRegion="assertive">
           {error}

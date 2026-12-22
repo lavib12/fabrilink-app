@@ -179,8 +179,6 @@
     "swatchSize": "Sample size",
     "sampleNotes": "Notes for FabriLink (optional)",
     "sampleNotesPlaceholder": "e.g. Need it by Thursday",
-    "sampleAddress": "Delivery address (optional)",
-    "sampleAddressHint": "Leave empty to use your company address.",
     "sendSampleRequest": "Send sample request",
     "sampleSent": "Sample requested. FabriLink will confirm it.",
     "sampleOpen": "Sample {{status}}",
@@ -232,11 +230,7 @@
   "checkout": {
     "paymentMethod": "Payment method",
     "placeOrder": "Place order for {{total}}",
-    "checkout": "Checkout",
-    "address": "Delivery address",
-    "addressPlaceholder": "House, road, area, district",
-    "addressHint": "Your fabric is delivered here.",
-    "addressRequired": "Enter the full delivery address."
+    "checkout": "Checkout"
   },
   "cart": {
     "emptyTitle": "Your cart is empty",
@@ -941,5 +935,31 @@
       "action": "Delivered",
       "body": "Tap this after the buyer has received the fabric."
     }
+  },
+  "address": {
+    "title": "Deliver to",
+    "mine": "My addresses",
+    "required": "Add a delivery address first, so we know where to send your fabric.",
+    "add": "Add new address",
+    "change": "Change address",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteTitle": "Delete this address?",
+    "deleteBody": "Orders you already placed keep their address.",
+    "makeDefault": "Make this my default",
+    "default": "Default",
+    "save": "Save address",
+    "name": "Receiver's name",
+    "phone": "Mobile number",
+    "division": "Division",
+    "district": "District",
+    "area": "Area / thana",
+    "areaPlaceholder": "e.g. Dhanmondi",
+    "street": "House, road, shop",
+    "streetPlaceholder": "e.g. House 12, Road 5",
+    "chooseDivision": "Choose a division.",
+    "chooseDistrict": "Choose a district.",
+    "emptyTitle": "No saved address",
+    "emptyBody": "Save an address once and use it for every order."
   }
 }

@@ -1,3 +1,5 @@
+import re
+
 from django.db.models import Sum
 from rest_framework import serializers
 
@@ -11,6 +13,8 @@ class CompanyAddressSerializer(serializers.ModelSerializer):
             "id",
             "company",
             "address_type",
+            "contact_name",
+            "contact_phone",
             "division",
             "district",
             "upazila_thana",
@@ -24,6 +28,14 @@ class CompanyAddressSerializer(serializers.ModelSerializer):
         ]
         # `company` is always taken from the authenticated user, never from the payload.
         read_only_fields = ["id", "company", "created_at"]
+
+    def validate_contact_phone(self, value):
+        digits = re.sub(r"\D", "", value or "")
+        if digits.startswith("880"):
+            digits = digits[2:]
+        if digits and not re.fullmatch(r"01[3-9]\d{8}", digits):
+            raise serializers.ValidationError("Enter an 11-digit mobile number, e.g. 01712345678.")
+        return digits
 
 
 class CompanySerializer(serializers.ModelSerializer):

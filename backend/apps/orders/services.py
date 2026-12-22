@@ -272,6 +272,7 @@ def checkout_cart(
     payment_method: str = "BKASH",
     delivery_notes: str = "",
     item_ids: Iterable[str] | None = None,
+    address_id: str | None = None,
     actor=None,
 ) -> Order:
     """
@@ -282,6 +283,17 @@ def checkout_cart(
     4. Creates Order, OrderItems, and initial OrderTrackingEvent.
     5. Removes the checked-out items from the cart.
     """
+    recipient = {}
+    if address_id:
+        address = buyer.addresses.filter(id=address_id).first()
+        if address is None:
+            raise NotFoundError("That delivery address was not found. Choose another one.")
+        delivery_notes = address.one_line
+        recipient = {
+            "recipient_name": address.contact_name,
+            "recipient_phone": address.contact_phone,
+        }
+
     cart = Cart.objects.filter(buyer=buyer).first()
     if not cart:
         raise RollBreakdownError("Cart is empty. Add a fabric roll breakdown first.")
@@ -334,6 +346,7 @@ def checkout_cart(
         ),
         payment_method=payment_method,
         delivery_notes=delivery_notes,
+        **recipient,
         **fees,
     )
 

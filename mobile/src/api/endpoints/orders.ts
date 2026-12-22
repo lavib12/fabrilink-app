@@ -3,8 +3,8 @@ import type { Cart, CartItem, CreditSummary, DeliveryBy, Order, OrderStatus, Pay
 
 export interface CheckoutInput {
   payment_method: PaymentMethod;
-  /** The delivery address, plus anything the driver should know. */
-  delivery_notes: string;
+  /** One of the buyer's saved addresses. */
+  address_id: string;
   /** Check out only these cart items (e.g. "Buy now"); omit for the whole cart. */
   item_ids?: string[];
 }

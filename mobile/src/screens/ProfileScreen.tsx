@@ -145,6 +145,7 @@ export function ProfileScreen() {
       <Card style={{ paddingVertical: spacing.xs }}>
         {user.role === "BUYER" ? (
           <>
+            <LinkRow icon="location-outline" label={t("address.mine")} onPress={() => router.push("/addresses")} />
             <LinkRow icon="search-outline" label={t("profile.linkRequests")} onPress={() => router.push("/requests")} />
             <LinkRow icon="cube-outline" label={t("profile.linkSamples")} onPress={() => router.push("/samples")} />
             <LinkRow icon="wallet-outline" label={t("profile.linkCredit")} onPress={() => router.push("/credit")} last />

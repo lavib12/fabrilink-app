@@ -22,6 +22,8 @@ from .serializers import (
 )
 from .services import (
     create_company_address,
+    delete_company_address,
+    update_company_address,
     update_company_kyc,
     verify_company,
 )
@@ -95,6 +97,32 @@ class CompanyAddressListView(APIView):
             {"success": True, "data": CompanyAddressSerializer(address).data},
             status=status.HTTP_201_CREATED,
         )
+
+
+class CompanyAddressDetailView(APIView):
+    """Edit or delete one of your own saved addresses."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def _get(self, request, address_id):
+        company = get_user_primary_company(request.user.id)
+        address = company and list_company_addresses(str(company.id)).filter(id=address_id).first()
+        if not address:
+            raise NotFoundError("Address not found.")
+        return address
+
+    @extend_schema(request=CompanyAddressSerializer, responses={200: CompanyAddressSerializer})
+    def patch(self, request, address_id):
+        address = self._get(request, address_id)
+        serializer = CompanyAddressSerializer(address, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        address = update_company_address(address=address, data=dict(serializer.validated_data))
+        return Response({"success": True, "data": CompanyAddressSerializer(address).data})
+
+    @extend_schema(responses={200: None})
+    def delete(self, request, address_id):
+        delete_company_address(address=self._get(request, address_id))
+        return Response({"success": True, "message": "Address deleted."})
 
 
 class AdminKYCQueueView(APIView):

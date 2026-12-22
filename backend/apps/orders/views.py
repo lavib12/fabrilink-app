@@ -205,6 +205,7 @@ class CheckoutView(APIView):
             payment_method=payment_method,
             delivery_notes=serializer.validated_data.get("delivery_notes", ""),
             item_ids=serializer.validated_data.get("item_ids"),
+            address_id=serializer.validated_data.get("address_id"),
             actor=request.user,
         )
         order = _scoped_orders(request.user).get(id=order.id)

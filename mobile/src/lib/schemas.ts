@@ -89,5 +89,16 @@ export const rollSchema = z
   });
 export type RollFormValues = z.infer<typeof rollSchema>;
 
-/** Without a hub, whoever delivers goes straight to this address, so an order needs one. */
-export const isDeliveryAddress = (raw: string) => raw.trim().length >= 10;
+export const addressSchema = z.object({
+  contact_name: z.string().trim().min(2, "validation.min2"),
+  contact_phone: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/[\s-]/g, ""))
+    .pipe(z.string().regex(BD_PHONE_REGEX, "validation.phone")),
+  division: z.string().min(1, "address.chooseDivision"),
+  district: z.string().min(1, "address.chooseDistrict"),
+  upazila_thana: z.string().trim().min(2, "validation.min2"),
+  street_address: z.string().trim().min(3, "validation.min3"),
+});
+export type AddressValues = z.infer<typeof addressSchema>;

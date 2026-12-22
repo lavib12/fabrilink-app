@@ -43,6 +43,8 @@ export interface CompanyAddress {
   id: string;
   company: string;
   address_type: "FACTORY_PREMISES" | "WAREHOUSE" | "BILLING" | "DELIVERY";
+  contact_name: string;
+  contact_phone: string;
   division: string;
   district: string;
   upazila_thana: string;
@@ -54,6 +56,20 @@ export interface CompanyAddress {
   is_default: boolean;
   created_at: string;
 }
+
+export type AddressInput = Partial<
+  Pick<
+    CompanyAddress,
+    | "address_type"
+    | "contact_name"
+    | "contact_phone"
+    | "division"
+    | "district"
+    | "upazila_thana"
+    | "street_address"
+    | "is_default"
+  >
+>;
 
 export interface Company {
   id: string;
@@ -477,6 +493,8 @@ export interface Order extends Fees {
   delivery_by?: DeliveryBy | "";
   /** Admins always; the seller only when they deliver the order themselves. */
   buyer_phone?: string;
+  /** Who receives the parcel. */
+  recipient_name?: string;
   /** Sellers only: the one step they can take now, or null. */
   seller_next_status?: OrderStatus | null;
   can_seller_deliver?: boolean;

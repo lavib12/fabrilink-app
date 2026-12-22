@@ -4,6 +4,7 @@ from .views import (
     AdminKYCQueueView,
     AdminVerifyCompanyView,
     BuyerListView,
+    CompanyAddressDetailView,
     CompanyAddressListView,
     FactoryStorefrontDetailView,
     FactoryStoreListView,
@@ -15,6 +16,7 @@ app_name = "companies"
 urlpatterns = [
     path("my-company/", MyCompanyView.as_view(), name="my_company"),
     path("addresses/", CompanyAddressListView.as_view(), name="company_addresses"),
+    path("addresses/<uuid:address_id>/", CompanyAddressDetailView.as_view(), name="company_address"),
     path("buyers/", BuyerListView.as_view(), name="buyer_list"),
     path("factories/", FactoryStoreListView.as_view(), name="factory_store_list"),
     path(

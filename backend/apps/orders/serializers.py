@@ -67,6 +67,9 @@ class CheckoutRequestSerializer(serializers.Serializer):
         default="BKASH",
     )
     delivery_notes = serializers.CharField(required=False, allow_blank=True)
+    address_id = serializers.UUIDField(
+        required=False, help_text="One of the buyer's saved addresses; replaces delivery_notes."
+    )
     item_ids = serializers.ListField(
         child=serializers.UUIDField(),
         required=False,
@@ -178,6 +181,7 @@ class OrderDetailSerializer(serializers.ModelSerializer):
             "payment_status",
             "delivery_notes",
             "delivery_by",
+            "recipient_name",
             "cancellation_reason",
             "items",
             "tracking_events",
@@ -191,7 +195,7 @@ class OrderDetailSerializer(serializers.ModelSerializer):
         if user is None or not user.is_authenticated:
             return data
         if user.is_staff or user.role == "ADMIN":
-            data["buyer_phone"] = instance.buyer.contact_phone
+            data["buyer_phone"] = instance.recipient_phone or instance.buyer.contact_phone
         elif user.role == "FACTORY":
             company = get_user_primary_company(user.id)
             if company and company.company_type == CompanyTypeChoices.FACTORY:
@@ -202,5 +206,5 @@ class OrderDetailSerializer(serializers.ModelSerializer):
                 data["can_seller_deliver"] = can_seller_deliver(whole)
                 # The seller calls the buyer only when they bring the fabric themselves.
                 if instance.delivery_by == DeliveryByChoices.SELLER:
-                    data["buyer_phone"] = instance.buyer.contact_phone
+                    data["buyer_phone"] = instance.recipient_phone or instance.buyer.contact_phone
         return data

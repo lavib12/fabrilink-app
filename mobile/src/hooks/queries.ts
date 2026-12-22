@@ -7,7 +7,9 @@ import { matchingApi } from "@/api/endpoints/matching";
 import { paymentsApi } from "@/api/endpoints/payments";
 import { samplesApi } from "@/api/endpoints/samples";
 import type {
-  DeliveryBy, Cart,
+  AddressInput,
+  Cart,
+  DeliveryBy,
   FabricRollCreate,
   FabricRollUpdate,
   OrderStatus,
@@ -145,6 +147,28 @@ export function useCloseSourcingRequest() {
 }
 
 // ---------- Sample requests ----------
+
+// ---------- Delivery addresses ----------
+
+export const useAddresses = (enabled = true) =>
+  useQuery({ queryKey: ["addresses"], queryFn: companiesApi.addresses, staleTime: 5 * 60_000, enabled });
+
+export function useSaveAddress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, input }: { id?: string; input: AddressInput }) => companiesApi.saveAddress(id, input),
+    // Wait for the fresh list, so the address just saved can be selected at once.
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["addresses"] }),
+  });
+}
+
+export function useDeleteAddress() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => companiesApi.deleteAddress(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["addresses"] }),
+  });
+}
 
 export const useSampleRequests = (params: { status?: SampleStatus; roll?: string } = {}, enabled = true) =>
   useQuery({

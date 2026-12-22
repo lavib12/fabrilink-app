@@ -101,7 +101,10 @@ class Order(UUIDModel, TimeStampedModel):
         blank=True,
         related_name="order_deliveries",
     )
+    # The delivery address as text, copied so later edits don't change past orders.
     delivery_notes = models.TextField(blank=True)
+    recipient_name = models.CharField(max_length=120, blank=True)
+    recipient_phone = models.CharField(max_length=20, blank=True)
     # Chosen when the seller packs the order; blank until then.
     delivery_by = models.CharField(max_length=20, choices=DeliveryByChoices.choices, blank=True)
     cancellation_reason = models.TextField(blank=True)

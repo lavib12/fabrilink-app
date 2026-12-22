@@ -74,14 +74,43 @@ def verify_company(
     return company
 
 
+def _make_default(address: CompanyAddress) -> None:
+    others = CompanyAddress.objects.filter(company_id=address.company_id).exclude(id=address.id)
+    others.filter(is_default=True).update(is_default=False)
+    if not address.is_default:
+        address.is_default = True
+        address.save(update_fields=["is_default", "updated_at"])
+
+
 @transaction.atomic
 def create_company_address(*, company: Company, data: dict[str, Any]) -> CompanyAddress:
-    """Creates a new company premises or delivery address."""
-    if data.get("is_default", False):
-        CompanyAddress.objects.filter(company=company).update(is_default=False)
-
-    address = CompanyAddress.objects.create(
-        company=company,
-        **data,
-    )
+    """Creates a new company premises or delivery address. The first one is the default."""
+    first = not CompanyAddress.objects.filter(company=company).exists()
+    address = CompanyAddress.objects.create(company=company, **data)
+    if first or address.is_default:
+        _make_default(address)
     return address
+
+
+@transaction.atomic
+def update_company_address(*, address: CompanyAddress, data: dict[str, Any]) -> CompanyAddress:
+    """Orders keep their own copy of the address, so past orders don't change."""
+    make_default = data.pop("is_default", False)
+    for key, value in data.items():
+        setattr(address, key, value)
+    address.save()
+    if make_default:
+        _make_default(address)
+    return address
+
+
+@transaction.atomic
+def delete_company_address(*, address: CompanyAddress) -> None:
+    company_id, was_default = address.company_id, address.is_default
+    address.delete()
+    if was_default:
+        newest = (
+            CompanyAddress.objects.filter(company_id=company_id).order_by("-created_at").first()
+        )
+        if newest:
+            _make_default(newest)
