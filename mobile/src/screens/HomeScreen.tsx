@@ -21,7 +21,8 @@ import { RollCard } from "@/components/RollCard";
 import { Row, Skeleton, Text } from "@/components/ui";
 import { useCart, useCategories, useRolls } from "@/hooks/queries";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { toNumber } from "@/lib/format";
+import { formatBDT, formatNumber, toNumber } from "@/lib/format";
+import { MAKE_IDEAS } from "@/lib/makeIdeas";
 import { MIN_TOUCH, radius, spacing, useTheme } from "@/theme";
 import { useAuth } from "@/store/auth";
 
@@ -131,7 +132,9 @@ export function HomeScreen() {
         </Pressable>
       </View>
 
-      <BannerCarousel />
+      <BannerCarousel rolls={all} />
+
+      <MakeIdeas />
 
       {/* Catalog: its own section, as the way into every fabric */}
       <SectionTitle title={t("home.shopByCategory")} action={t("home.seeAll")} onAction={() => goCatalog()} />
@@ -202,16 +205,14 @@ export function HomeScreen() {
 
 // ---------- banner carousel ----------
 
-interface Slide {
-  key: string;
-  icon: IconName;
-  bg: string;
-  ink: string;
-  accent: string;
-  onPress: () => void;
-}
+/** A slide is either a featured fabric with its photo, or a short promo. */
+type Slide =
+  | { kind: "roll"; key: string; roll: FabricRollListItem }
+  | { kind: "promo"; key: "samples" | "request"; icon: IconName; bg: string; onPress: () => void };
 
-function BannerCarousel() {
+const HERO_COUNT = 5;
+
+function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -222,28 +223,33 @@ function BannerCarousel() {
   const [paused, setPaused] = useState(false);
   const slideWidth = Math.min(width, 720) - spacing.md * 2;
 
-  const slides: Slide[] = [
-    { key: "surplus", icon: "cut-outline", bg: colors.primary, ink: colors.primaryText, accent: colors.tape, onPress: () => goCatalog() },
-    {
-      key: "samples",
-      icon: "color-palette-outline",
-      bg: colors.exclusive,
-      ink: "#FFFFFF",
-      accent: "#FFFFFF",
-      onPress: () => router.navigate(signedIn ? "/samples" : "/login"),
-    },
-    {
-      key: "request",
-      icon: "megaphone-outline",
-      bg: colors.info,
-      ink: "#FFFFFF",
-      accent: colors.tape,
-      onPress: () => router.navigate(signedIn ? "/requests" : "/login"),
-    },
-  ];
+  const slides: Slide[] = useMemo(() => {
+    // Fabrics with a photo first, then the rest, so the banner leads with real pictures.
+    const hero = [...rolls]
+      .sort((a, b) => Number(Boolean(b.primary_image)) - Number(Boolean(a.primary_image)))
+      .slice(0, HERO_COUNT)
+      .map((roll): Slide => ({ kind: "roll", key: roll.id, roll }));
+    return [
+      ...hero,
+      {
+        kind: "promo",
+        key: "samples",
+        icon: "color-palette-outline",
+        bg: colors.exclusive,
+        onPress: () => router.navigate(signedIn ? "/samples" : "/login"),
+      },
+      {
+        kind: "promo",
+        key: "request",
+        icon: "megaphone-outline",
+        bg: colors.info,
+        onPress: () => router.navigate(signedIn ? "/requests" : "/login"),
+      },
+    ];
+  }, [rolls, colors.exclusive, colors.info, signedIn]);
 
   useEffect(() => {
-    if (reducedMotion || paused) return;
+    if (reducedMotion || paused || slides.length < 2) return;
     const id = setInterval(() => {
       setIndex((i) => {
         const next = (i + 1) % slides.length;
@@ -256,6 +262,96 @@ function BannerCarousel() {
 
   const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     setIndex(Math.round(e.nativeEvent.contentOffset.x / (slideWidth + spacing.sm)));
+  };
+
+  const renderSlide = ({ item }: { item: Slide }) => {
+    if (item.kind === "roll") {
+      const r = item.roll;
+      return (
+        <Pressable
+          onPress={() => router.push({ pathname: "/roll/[id]", params: { id: r.id } })}
+          accessibilityRole="button"
+          accessibilityLabel={`${r.title}, ${formatBDT(r.price_per_yard)} ${t("common.perYard")}. ${t("home.hero.cta")}`}
+          style={[styles.slide, styles.heroSlide, { width: slideWidth, backgroundColor: r.color_hex || colors.primary }]}
+        >
+          {r.primary_image ? (
+            <Image
+              source={{ uri: r.primary_image }}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              transition={250}
+              accessibilityIgnoresInvertColors
+            />
+          ) : null}
+          {/* Darken the lower part so the white text stays readable on any photo. */}
+          <View style={styles.heroShadeTop} />
+          <View style={styles.heroShade} />
+          <View style={{ gap: 2 }}>
+            <Row style={{ gap: spacing.xs, flexWrap: "wrap" }}>
+              <View style={[styles.heroTag, { backgroundColor: colors.tape }]}>
+                <Text variant="caption" color={colors.tapeInk} style={{ fontWeight: "700" }}>
+                  {t("home.hero.eyebrow")}
+                </Text>
+              </View>
+              {r.is_sample_available ? (
+                <View style={[styles.heroTag, { backgroundColor: "rgba(255,255,255,0.9)" }]}>
+                  <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }}>
+                    {t("home.hero.sample")}
+                  </Text>
+                </View>
+              ) : null}
+            </Row>
+            <Text variant="subheading" color="#FFFFFF" numberOfLines={2}>
+              {r.title}
+            </Text>
+            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }} numberOfLines={1}>
+              {r.mill_name}
+            </Text>
+            <Row style={{ alignItems: "center", justifyContent: "space-between", marginTop: spacing.xs }}>
+              <Text variant="subheading" color="#FFFFFF" numeric>
+                {formatBDT(r.price_per_yard)}
+                <Text variant="caption" color="#FFFFFF">
+                  /{t("common.yd")}
+                </Text>
+              </Text>
+              <View style={[styles.heroCta, { backgroundColor: "#FFFFFF" }]}>
+                <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }}>
+                  {t("home.hero.cta")}
+                </Text>
+                <Ionicons name="arrow-forward" size={14} color={colors.primary} />
+              </View>
+            </Row>
+          </View>
+        </Pressable>
+      );
+    }
+    return (
+      <Pressable
+        onPress={item.onPress}
+        accessibilityRole="button"
+        accessibilityLabel={`${t(`home.slides.${item.key}.title`)}. ${t(`home.slides.${item.key}.cta`)}`}
+        style={[styles.slide, styles.promoSlide, { width: slideWidth, backgroundColor: item.bg }]}
+      >
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <Text variant="caption" color="#FFFFFF" style={{ letterSpacing: 1 }}>
+            {t(`home.slides.${item.key}.eyebrow`).toUpperCase()}
+          </Text>
+          <Text variant="subheading" color="#FFFFFF" numberOfLines={2}>
+            {t(`home.slides.${item.key}.title`)}
+          </Text>
+          <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }} numberOfLines={2}>
+            {t(`home.slides.${item.key}.body`)}
+          </Text>
+          <View style={[styles.slideCta, { borderColor: "#FFFFFF" }]}>
+            <Text variant="caption" color="#FFFFFF" style={{ fontWeight: "700" }}>
+              {t(`home.slides.${item.key}.cta`)}
+            </Text>
+            <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
+          </View>
+        </View>
+        <Ionicons name={item.icon} size={84} color="#FFFFFF" style={{ opacity: 0.25 }} />
+      </Pressable>
+    );
   };
 
   return (
@@ -272,34 +368,7 @@ function BannerCarousel() {
         onScrollBeginDrag={() => setPaused(true)}
         onScrollEndDrag={() => setTimeout(() => setPaused(false), SLIDE_MS)}
         keyExtractor={(s) => s.key}
-        renderItem={({ item }) => (
-          <Pressable
-            onPress={item.onPress}
-            accessibilityRole="button"
-            accessibilityLabel={`${t(`home.slides.${item.key}.title`)}. ${t(`home.slides.${item.key}.cta`)}`}
-            style={[styles.slide, { width: slideWidth, backgroundColor: item.bg }]}
-          >
-            <View style={{ flex: 1, gap: spacing.xs }}>
-              <Text variant="caption" color={item.accent} style={{ letterSpacing: 1 }}>
-                {t(`home.slides.${item.key}.eyebrow`).toUpperCase()}
-              </Text>
-              <Text variant="subheading" color={item.ink} numberOfLines={2}>
-                {t(`home.slides.${item.key}.title`)}
-              </Text>
-              <Text variant="caption" color={item.ink} style={{ opacity: 0.9 }} numberOfLines={2}>
-                {t(`home.slides.${item.key}.body`)}
-              </Text>
-              <View style={[styles.slideCta, { borderColor: item.ink }]}>
-                <Text variant="caption" color={item.ink} style={{ fontWeight: "700" }}>
-                  {t(`home.slides.${item.key}.cta`)}
-                </Text>
-                <Ionicons name="arrow-forward" size={14} color={item.ink} />
-              </View>
-            </View>
-            {/* A big outline icon as the slide's picture. */}
-            <Ionicons name={item.icon} size={84} color={item.ink} style={{ opacity: 0.25 }} />
-          </Pressable>
-        )}
+        renderItem={renderSlide}
       />
       <Row style={{ justifyContent: "center", gap: 6, marginTop: spacing.sm }}>
         {slides.map((s, i) => (
@@ -312,6 +381,47 @@ function BannerCarousel() {
           />
         ))}
       </Row>
+    </View>
+  );
+}
+
+// ---------- what can you make ----------
+
+function MakeIdeas() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <View>
+      <SectionTitle title={t("home.makeTitle")} />
+      <Text muted style={{ paddingHorizontal: spacing.md, marginTop: -spacing.xs, marginBottom: spacing.sm }}>
+        {t("home.makeSubtitle")}
+      </Text>
+      <FlatList
+        data={MAKE_IDEAS}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ paddingHorizontal: spacing.md, gap: spacing.sm }}
+        keyExtractor={(m) => m.id}
+        renderItem={({ item }) => (
+          <Pressable
+            onPress={() => router.push({ pathname: "/make/[id]", params: { id: item.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={`${t(`make.items.${item.id}.name`)}, ${t("make.perPieceShort", { yards: formatNumber(item.yards, 2) })}`}
+            style={({ pressed }) => [
+              styles.makeCard,
+              { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.85 : 1 },
+            ]}
+          >
+            <Image source={item.image} style={styles.makeImage} accessibilityIgnoresInvertColors />
+            <Text variant="label" numberOfLines={1}>
+              {t(`make.items.${item.id}.name`)}
+            </Text>
+            <Text variant="caption" muted numeric>
+              {t("make.perPieceShort", { yards: formatNumber(item.yards, 2) })}
+            </Text>
+          </Pressable>
+        )}
+      />
     </View>
   );
 }
@@ -442,15 +552,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
   },
-  slide: {
+  slide: { minHeight: 200, padding: spacing.lg, borderRadius: radius.lg, overflow: "hidden" },
+  promoSlide: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  heroSlide: { justifyContent: "flex-end" },
+  heroShadeTop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(10,25,28,0.15)" },
+  heroShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "70%", backgroundColor: "rgba(10,25,28,0.55)" },
+  heroTag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
+  heroCta: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.md,
-    minHeight: 168,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    overflow: "hidden",
+    gap: 4,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    borderRadius: radius.pill,
   },
+  makeCard: {
+    width: 124,
+    padding: spacing.sm,
+    gap: 4,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  makeImage: { width: "100%", aspectRatio: 1, borderRadius: radius.md },
   slideCta: {
     flexDirection: "row",
     alignItems: "center",
