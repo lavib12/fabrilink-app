@@ -53,6 +53,20 @@ input,select,textarea{font:inherit;color:inherit}
 .portal h3{font-size:21px}
 .portal p{color:var(--muted)}
 .portal .go{margin-top:auto;font-weight:700;color:var(--teal);display:flex;align-items:center;gap:4px}
+/* sign in (live mode) */
+.auth{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--sh);max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.auth h3{font-size:21px}
+.auth .seg{margin:0;align-self:flex-start}
+.auth .form{grid-template-columns:1fr}
+.auth .form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.auth .form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.auth .form .two{grid-template-columns:1fr}}
+.auth .btn.pri{width:100%}
+.auth .links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.auth .links button{color:var(--teal-d);font-weight:700}
+.auth .err{background:var(--red-s);color:var(--red);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.auth .ok{background:var(--green-s);color:var(--green);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.auth small.muted{font-size:13px}
 .fine{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
 
 /* shell */
@@ -519,7 +533,9 @@ const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 /* ---------- data store ---------- */
 const COLS=['companies','products','rfqs','bids','samples','orders','disputes','notifs','messages'];
 const D={options:null};COLS.forEach(c=>D[c]={});
-let MODE='loading',DB=null;
+let MODE='loading',DB=null,AUTH_SVC=null;
+/* live-mode sign-in state */
+const AUTH={user:null,profile:null,view:'signin',role:'buyer',busy:false,err:'',ok:''};
 const LSKEY='fabrilink-demo-v2';
 const DEFAULT_OPTIONS=makeSeed(Date.now()).options;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -597,8 +613,10 @@ function swap(el,key,html){
 }
 function doRender(){
   const app=$('#app');
-  const key=MODE==='loading'?'load':!U.role?'login':`${U.role}|${U.actor}|${U.tab}|${U.oseg}|${U.cseg}|${U.mseg}|${U.dseg}`;
-  swap(app,key,MODE==='loading'?`<div class="splash"><div class="brand">FABRI<span>LINK</span></div></div>`:!U.role?vLogin():vShell());
+  /* live mode: wait for the signed-in company's record before drawing its portal */
+  const waiting=MODE==='loading'||(MODE==='db'&&U.role&&U.actor!=='admin'&&!me());
+  const key=waiting?'load':MODE==='auth'?'auth|'+AUTH.view:!U.role?'login':`${U.role}|${U.actor}|${U.tab}|${U.oseg}|${U.cseg}|${U.mseg}|${U.dseg}`;
+  swap(app,key,waiting?`<div class="splash"><div class="brand">FABRI<span>LINK</span></div></div>`:MODE==='auth'?vAuth():!U.role?vLogin():vShell());
   const sh=$('#sheet');
   if(U.sheet){
     const s=U.sheet;const k=s.type+'|'+(s.id||'')+'|'+(s.type==='cfg'?U.cfg.mode+U.cfg.step:'');
@@ -642,6 +660,75 @@ function sPick(){
   <label class="full">BIN (VAT registration)<input id="r_bin" placeholder="000000000-0000"></label>
   </div><p class="muted" style="font-size:13.5px;margin-top:8px">New accounts are reviewed by FabriLink admin (KYC) before they can ${type==='buyer'?'order or post RFQs':'bid or appear in the catalog'}.</p></div>
   <div class="sheet-foot"><button class="btn ghost" data-act="close">Cancel</button><button class="btn pri" data-act="register">Register &amp; continue</button></div>`;
+}
+
+/* ---------- sign in (live mode, Firebase Authentication) ---------- */
+function vAuth(){
+  const a=AUTH,v=a.view;
+  const msg=(a.err?`<div class="err" role="alert">${esc(a.err)}</div>`:'')+(a.ok?`<div class="ok" role="status">${esc(a.ok)}</div>`:'');
+  const busy=a.busy?'disabled':'';
+  const company=`<div class="seg" role="tablist">${[['buyer','I buy fabric'],['supplier','I sell fabric']].map(([k,l])=>`<button class="${a.role===k?'on':''}" data-act="authRole" data-k="${k}">${l}</button>`).join('')}</div>
+    <label>Company name<input id="a_name" autocomplete="organization" placeholder="e.g. Meghna Fabrics Ltd"></label>
+    <div class="two"><label>City / district<input id="a_city" placeholder="e.g. Gazipur"></label><label>Trade license no.<input id="a_lic" placeholder="TRAD/…"></label></div>
+    <label>BIN (VAT registration)<input id="a_bin" placeholder="000000000-0000"></label>`;
+  let body='';
+  if(v==='signin')body=`<h3>Sign in</h3>${msg}<div class="form">
+    <label>Email<input id="a_email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com"></label>
+    <label>Password<input id="a_pw" type="password" autocomplete="current-password"></label></div>
+    <button class="btn pri lg" data-act="signIn" ${busy}>${a.busy?'Signing in…':'Sign in'}</button>
+    <div class="links"><button data-act="authView" data-v="reset">Forgot password?</button><button data-act="authView" data-v="signup">Create an account</button></div>`;
+  if(v==='signup')body=`<h3>Create your FabriLink account</h3>${msg}<div class="form">
+    ${company}
+    <label>Email<input id="a_email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com"></label>
+    <div class="two"><label>Password<input id="a_pw" type="password" autocomplete="new-password" placeholder="At least 6 characters"></label><label>Confirm password<input id="a_pw2" type="password" autocomplete="new-password"></label></div></div>
+    <small class="muted">New businesses are reviewed by FabriLink admin (KYC) before they can trade.</small>
+    <button class="btn pri lg" data-act="signUp" ${busy}>${a.busy?'Creating account…':'Create account'}</button>
+    <div class="links"><span class="muted">Already registered?</span><button data-act="authView" data-v="signin">Sign in</button></div>`;
+  if(v==='reset')body=`<h3>Reset your password</h3>${msg}<p class="muted">Enter your email and we will send you a link to choose a new password.</p><div class="form">
+    <label>Email<input id="a_email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com"></label></div>
+    <button class="btn pri lg" data-act="resetPw" ${busy}>${a.busy?'Sending…':'Send reset link'}</button>
+    <div class="links"><button data-act="authView" data-v="signin">Back to sign in</button></div>`;
+  if(v==='finish')body=`<h3>Finish setting up</h3>${msg}<p class="muted">Signed in as <b>${esc(a.user?.email||'')}</b>. Tell us about your business to continue.</p><div class="form">${company}</div>
+    <button class="btn pri lg" data-act="finishSetup" ${busy}>${a.busy?'Saving…':'Continue'}</button>
+    <div class="links"><button data-act="logout">Use a different account</button></div>`;
+  return`<div class="login"><div class="login-hero"><div class="brand">FABRI<span>LINK</span></div><p>B2B fabric sourcing &amp; trading for Bangladesh's textile and garment industry.</p></div>
+  <div class="login-body"><h2>${v==='signup'||v==='finish'?'Register your business':'Welcome back'}</h2><div class="auth">${body}</div></div></div>`;
+}
+const AUTH_ERRORS={
+  'auth/invalid-email':'That email address is not valid.',
+  'auth/missing-password':'Enter your password.',
+  'auth/invalid-credential':'Wrong email or password.',
+  'auth/invalid-login-credentials':'Wrong email or password.',
+  'auth/wrong-password':'Wrong email or password.',
+  'auth/user-not-found':'Wrong email or password.',
+  'auth/user-disabled':'This account has been disabled. Contact FabriLink support.',
+  'auth/email-already-in-use':'An account with this email already exists. Sign in instead.',
+  'auth/weak-password':'Choose a password of at least 6 characters.',
+  'auth/too-many-requests':'Too many attempts. Wait a few minutes and try again.',
+  'auth/network-request-failed':'No internet connection. Check your connection and try again.',
+  'auth/operation-not-allowed':'Email sign-in is not turned on for this Firebase project (Authentication → Sign-in method → Email/Password).',
+  'permission-denied':'The database refused this — check that the FabriLink Firestore rules are published.'
+};
+function authErr(e){return AUTH_ERRORS[e&&e.code]||('Something went wrong'+(e&&e.code?` (${e.code})`:'')+'. Try again.')}
+function authSet(o){Object.assign(AUTH,o);render()}
+function authVal(id){return(document.getElementById(id)?.value||'').trim()}
+function companyFields(){
+  const name=authVal('a_name'),city=authVal('a_city');
+  if(!name||!city){authSet({err:'Enter the company name and city.',ok:''});return null}
+  if(all('companies').some(c=>c.name.toLowerCase()===name.toLowerCase())){authSet({err:'A company with this name already exists.',ok:''});return null}
+  return{name,city,license:authVal('a_lic'),bin:authVal('a_bin')};
+}
+/* writes the company and the user's profile together, so neither exists without the other */
+async function createProfile(user,f){
+  const type=AUTH.role;
+  const c={id:uid(type==='buyer'?'b':'s'),type,...f,kyc:'pending',status:'active',rating:0,reviews:0,created:Date.now(),ownerUid:user.uid};
+  const profile={role:type,companyId:c.id,email:user.email||'',created:Date.now()};
+  const b=DB.batch();
+  b.set(DB.collection('companies').doc(c.id),c);
+  b.set(DB.collection('users').doc(user.uid),profile);
+  await b.commit();
+  const n=uid('n');DB.collection('notifs').doc(n).set({id:n,to:'admin',text:`${c.name} registered as a ${type} — KYC review needed`,link:null,ts:Date.now(),read:false}).catch(()=>{});
+  return profile;
 }
 
 /* ---------- shell ---------- */
@@ -932,8 +1019,8 @@ function sAccount(){
   const c=me();
   return head(c?esc(c.name):'FabriLink Admin',c?`${c.type==='buyer'?'Buyer':'Supplier'} · ${esc(c.city)}`:'Platform operations')+`<div class="sheet-body">
   ${c?`<div class="specs">${spec('Verification',c.status==='suspended'?pill('suspended'):pill(c.kyc==='verified'?'verified':'kyc'+c.kyc))}${spec('Member since',fdate(c.created))}${spec('Trade license',esc(c.license||'—'))}${spec('BIN',esc(c.bin||'—'))}${c.type==='supplier'?spec('Rating',rating(c.id)):''}${spec('Orders',all('orders').filter(o=>o.buyerId===c.id||o.supplierId===c.id).length)}</div>`:`<p class="muted">You manage verification, market monitoring, disputes and configurator options.</p>`}
-  <p class="muted" style="font-size:13.5px;margin-top:14px">${MODE==='db'?'Live workspace — data syncs across devices.':'Demo mode — data is saved '+WHERE+' only.'}</p></div>
-  <div class="sheet-foot"><button class="btn ghost" data-act="logout">${ic('logout',18)} Switch portal</button><button class="btn sec" data-act="close">Done</button></div>`;
+  <p class="muted" style="font-size:13.5px;margin-top:14px">${MODE==='db'?'Live workspace — data syncs across devices.'+(AUTH.user?` Signed in as ${esc(AUTH.user.email||'')}.`:''):'Demo mode — data is saved '+WHERE+' only.'}</p></div>
+  <div class="sheet-foot"><button class="btn ghost" data-act="logout">${ic('logout',18)} ${AUTH_SVC?'Sign out':'Switch portal'}</button><button class="btn sec" data-act="close">Done</button></div>`;
 }
 
 /* ---------- configurator (popup) ---------- */
@@ -1005,7 +1092,36 @@ const A={
     const type=U.sheet.role;const c={id:uid(type==='buyer'?'b':'s'),type,name,city,license:v('r_lic'),bin:v('r_bin'),kyc:'pending',status:'active',rating:0,reviews:0,created:Date.now()};
     put('companies',c);notify('admin',`${name} registered as a ${type} — KYC review needed`);setSession(type,c.id);toast('Registered — verification pending');
   },
-  logout:()=>{U.role=null;U.actor=null;U.sheet=null;lsSet('fabrilink-session','');render();window.scrollTo(0,0)},
+  logout:()=>{
+    if(AUTH_SVC){U.sheet=null;U.cfg=null;Object.assign(AUTH,{view:'signin',err:'',ok:'',busy:false});AUTH_SVC.signOut().catch(()=>toast('Could not sign out — try again.'));return}
+    U.role=null;U.actor=null;U.sheet=null;lsSet('fabrilink-session','');render();window.scrollTo(0,0)},
+  authView:d=>authSet({view:d.v,err:'',ok:''}),
+  authRole:d=>authSet({role:d.k}),
+  signIn:async()=>{
+    const email=authVal('a_email'),pw=document.getElementById('a_pw')?.value||'';
+    if(!email||!pw)return authSet({err:'Enter your email and password.',ok:''});
+    authSet({busy:true,err:'',ok:''});
+    try{await AUTH_SVC.signInWithEmailAndPassword(email,pw)}catch(e){authSet({busy:false,err:authErr(e)})}
+  },
+  signUp:async()=>{
+    const email=authVal('a_email'),pw=document.getElementById('a_pw')?.value||'',pw2=document.getElementById('a_pw2')?.value||'';
+    const f=companyFields();if(!f)return;
+    if(!email)return authSet({err:'Enter your email address.',ok:''});
+    if(pw.length<6)return authSet({err:'Choose a password of at least 6 characters.',ok:''});
+    if(pw!==pw2)return authSet({err:'The two passwords do not match.',ok:''});
+    AUTH.pending=f;authSet({busy:true,err:'',ok:''});
+    try{await AUTH_SVC.createUserWithEmailAndPassword(email,pw)}catch(e){AUTH.pending=null;authSet({busy:false,err:authErr(e)})}
+  },
+  resetPw:async()=>{
+    const email=authVal('a_email');if(!email)return authSet({err:'Enter your email address.',ok:''});
+    authSet({busy:true,err:'',ok:''});
+    try{await AUTH_SVC.sendPasswordResetEmail(email);authSet({busy:false,ok:'If an account exists for '+email+', a reset link is on its way. Check your inbox.'})}
+    catch(e){authSet({busy:false,err:authErr(e)})}
+  },
+  finishSetup:async()=>{
+    const f=companyFields();if(!f)return;authSet({busy:true,err:'',ok:''});
+    try{const p=await createProfile(AUTH.user,f);enterLive(p)}catch(e){authSet({busy:false,err:authErr(e)})}
+  },
   tab:d=>{U.tab=d.tab;U.confirm=null;render();window.scrollTo(0,0)},
   seg:d=>{U[d.name]=d.k;U.confirm=null;render()},
   account:()=>openSheet({type:'account'}),
@@ -1133,6 +1249,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&U.sheet)closeSheet();
   if(e.key==='Enter'&&e.target.id==='msgInput'){e.preventDefault();const b=document.querySelector('[data-act="sendMsg"]');b&&b.click()}
   if(e.key==='Enter'&&e.target.id==='newSec'){e.preventDefault();A.addSection()}
+  if(e.key==='Enter'&&MODE==='auth'&&e.target.closest&&e.target.closest('.auth')&&e.target.tagName==='INPUT'){e.preventDefault();const b=document.querySelector('.auth .btn.pri');b&&!b.disabled&&b.click()}
 });
 
 /* ---------- boot ---------- */
@@ -1146,22 +1263,58 @@ function seedRemote(db){
 let seeded=false;
 function startDb(db,canSeed){
   DB=db;MODE='db';let got=new Set();const need=COLS.length+1;let timer=setTimeout(()=>{if(got.size<need)toast('The live data can’t be reached yet — showing what has loaded.')},10000);
-  const done=k=>{got.add(k);if(got.size>=need){clearTimeout(timer);restoreSession()}render()};
-  COLS.forEach(c=>db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});D[c]=o;if(!snap.metadata.fromCache)done(c);else render()},err=>{done(c);if(err&&err.code!=='revoked')toast('Some data could not be loaded.')}));
-  db.doc('config/options').onSnapshot(s=>{if(s.exists)D.options=s.data();else if(canSeed&&!seeded&&!s.metadata.fromCache){seeded=true;seedRemote(db)}if(!s.metadata.fromCache)done('options');else render()},()=>done('options'));
-  restoreSession();render();
+  const done=k=>{got.add(k);if(got.size>=need){clearTimeout(timer);if(!AUTH_SVC)restoreSession()}render()};
+  COLS.forEach(c=>UNSUB.push(db.collection(c).onSnapshot(snap=>{const o={};snap.docs.forEach(d=>o[d.id]={...d.data(),id:d.id});D[c]=o;if(!snap.metadata.fromCache)done(c);else render()},err=>{done(c);if(err&&err.code!=='revoked')toast('Some data could not be loaded.')})));
+  UNSUB.push(db.doc('config/options').onSnapshot(s=>{if(s.exists)D.options=s.data();else if(canSeed&&!seeded&&!s.metadata.fromCache){seeded=true;seedRemote(db)}if(!s.metadata.fromCache)done('options');else render()},()=>done('options')));
+  if(!AUTH_SVC)restoreSession();render();
 }
 function loadScript(src){return new Promise((res,rej)=>{const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
 async function connectFirebase(conf){
   const v='10.14.1';
   await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
+  await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
   await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
   firebase.initializeApp(conf);const db=firebase.firestore();
-  try{db.enablePersistence().catch(()=>{})}catch(e){}
+  if(CFG.emulator){db.useEmulator(CFG.emulator.host||'127.0.0.1',CFG.emulator.firestore||8080);firebase.auth().useEmulator(`http://${CFG.emulator.host||'127.0.0.1'}:${CFG.emulator.auth||9099}`)}
+  else{try{db.enablePersistence().catch(()=>{})}catch(e){}}
   return db;
+}
+/* Live mode: nothing is read until the person signs in, so the Firestore rules can require a signed-in user. */
+let UNSUB=[];
+function stopDb(){UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[];COLS.forEach(c=>D[c]={});D.options=null}
+function enterLive(profile){
+  AUTH.profile=profile;AUTH.busy=false;AUTH.err='';AUTH.pending=null;
+  const role=profile.role==='admin'?'admin':profile.role;const actor=role==='admin'?'admin':profile.companyId;
+  if(!UNSUB.length)startDb(DB,role==='admin');
+  U.role=role;U.actor=actor;U.tab='home';U.sheet=null;U.cfg=null;U.filter={q:'',section:null,colour:null,quality:null};
+  MODE='db';render();window.scrollTo(0,0);
+}
+function startAuth(db){
+  DB=db;AUTH_SVC=firebase.auth();MODE='auth';render();
+  AUTH_SVC.onAuthStateChanged(async user=>{
+    AUTH.user=user;
+    if(!user){stopDb();AUTH.profile=null;U.role=null;U.actor=null;U.sheet=null;U.cfg=null;MODE='auth';AUTH.busy=false;if(AUTH.view==='finish')AUTH.view='signin';render();return}
+    try{
+      let snap=await db.collection('users').doc(user.uid).get();
+      let p=snap.exists?snap.data():null;
+      if(!p&&AUTH.pending)p=await createProfile(user,AUTH.pending);
+      if(!p){MODE='auth';authSet({view:'finish',busy:false});return}
+      if(p.role!=='admin'){
+        const c=await db.collection('companies').doc(p.companyId).get();
+        if(!c.exists)throw{code:'missing-company'};
+        if(c.data().status==='suspended'){AUTH.view='signin';await AUTH_SVC.signOut();authSet({err:'This business account is suspended. Contact FabriLink support.'});return}
+      }
+      enterLive(p);
+    }catch(e){
+      AUTH.pending=null;MODE='auth';
+      authSet({busy:false,view:'signin',err:e&&e.code==='missing-company'?'Your company record is missing. Contact FabriLink support.':authErr(e)});
+      if(e&&e.code==='missing-company')AUTH_SVC.signOut();
+    }
+  });
 }
 /* Android back button (called by the app shell) */
 window.fabrilinkBack=function(){
+  if(MODE==='auth'&&(AUTH.view==='signup'||AUTH.view==='reset')){authSet({view:'signin',err:'',ok:''});return true}
   if(U.sheet){if(U.sheet.type==='cfg'&&U.cfg&&U.cfg.step>0){captureDetails();U.cfg.step--;render();return true}closeSheet();return true}
   if(U.role&&U.tab!=='home'){U.tab='home';U.confirm=null;render();window.scrollTo(0,0);return true}
   return false;
@@ -1170,7 +1323,7 @@ window.fabrilinkBack=function(){
   doRender();
   if(CFG.firebase&&CFG.firebase.projectId){
     let db=null;try{db=await connectFirebase(CFG.firebase)}catch(e){db=null}
-    if(db)return startDb(db,true);
+    if(db)return startAuth(db);
     startLocal();toast('No connection to the live database — running in demo mode.');return;
   }
   let db=null;

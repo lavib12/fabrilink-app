@@ -21,15 +21,36 @@ For the **Google Play Store**, use **Build → Generate Signed App Bundle / APK*
 
 ## 3. Demo mode vs live mode
 
-- **Demo mode (default):** each phone keeps its own data. This is good for showing the app to someone.
-- **Live mode:** every phone shares the same data. A supplier's new product appears for buyers, a buyer's RFQ reaches suppliers, and so on. To turn it on:
-  1. Create a free project at https://console.firebase.google.com
-  2. Go to **Build → Firestore Database → Create database** (start in *test mode* while developing).
-  3. Go to **Project settings → Your apps → Web app (</>)** and copy the `firebaseConfig` values.
-  4. Paste them into `app/src/main/assets/www/config.js`, replacing `firebase: null`, then press Run again.
-  5. On first launch the app fills the database with the starter companies, fabrics, RFQs and orders.
+- **Demo mode (default):** each phone keeps its own data and you pick a company to sign in, with no password. This is good for showing the app to someone.
+- **Live mode:** every phone shares the same data, and people sign in with their **email and password** (Firebase Authentication). A supplier's new product appears for buyers, a buyer's RFQ reaches suppliers, and so on.
 
-> Test-mode Firestore rules are open to anyone and expire after 30 days. Before real users join, add Firebase Authentication (proper logins) and lock down the rules.
+### Turn on live mode
+
+1. Create a free project at https://console.firebase.google.com
+2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable.**
+3. **Build → Firestore Database → Create database** (production mode).
+4. **Firestore Database → Rules:** paste the contents of `firestore.rules` from this folder and press **Publish**.
+5. **Project settings → Your apps → Web app (</>)** and copy the `firebaseConfig` values.
+6. Paste them into `app/src/main/assets/www/config.js`, replacing `firebase: null`, then build the app again.
+
+### Make yourself the admin
+
+1. Open the app and create an account (any company name will do).
+2. In the Firebase console go to **Firestore Database → Data → users**, open the document with your user ID (you can find it under **Authentication → Users**), and change `role` to `admin`.
+3. Sign out and sign in again: you now get the Admin portal. On the first admin sign-in the app loads the starter sections, colours, companies, fabrics, RFQs and orders.
+
+### How sign-in works
+
+- **Create account:** a buyer or supplier enters their company details, email and password. Their business starts as *KYC pending* until an admin verifies it.
+- **Sign in / Sign out**, and **Forgot password?**, which emails a reset link.
+- Only an admin can verify or suspend a business, change catalog options, or make someone an admin. The Firestore rules enforce this, not just the app.
+- A suspended business can't sign in.
+
+> The rules for products, RFQs, bids, orders and messages let any signed-in member read and write them. Tighten them per collection before a public launch.
+
+### Test locally without a Firebase project
+
+With the Firebase CLI installed, run `firebase emulators:start --only auth,firestore --project demo-fabrilink` in this folder and add `emulator: { host: "127.0.0.1" }` to `config.js` next to a placeholder `firebase` config with `projectId: "demo-fabrilink"`.
 
 ## 4. Changing the app
 
@@ -44,7 +65,7 @@ All the screens are in `app/src/main/assets/www/index.html`. The native Android 
 
 ## Notes
 
-- Login is a portal and company picker. There are no passwords yet.
+- In demo mode, login is a portal and company picker with no passwords. Live mode uses email and password.
 - Payments are simulated. No money moves.
 - The app needs Android 7.0 or newer.
 - An iPhone version needs a Mac with Xcode. The same `www` folder can be wrapped there.

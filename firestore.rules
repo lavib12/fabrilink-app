@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// FabriLink Firestore security rules.
+// Publish them in the Firebase console (Firestore Database -> Rules), or with
+//   firebase deploy --only firestore:rules
+//
+// Who can do what:
+// - Nothing can be read or written without signing in.
+// - users/{uid} is a person's profile: role (buyer, supplier or admin) and their company.
+//   People create their own profile as buyer or supplier. Only an admin can make someone an admin.
+// - A company can be edited by its owner, but only an admin can change its KYC status or suspend it.
+// - config/options (sections, colours, qualities, commission) is admin-only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasProfile() { return signedIn() && exists(profilePath()); }
+    function profile() { return get(profilePath()).data; }
+    function isAdmin() { return hasProfile() && profile().role == 'admin'; }
+    function ownsCompany(id) { return hasProfile() && profile().companyId == id; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role in ['buyer', 'supplier'];
+      allow update, delete: if isAdmin();
+    }
+
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /companies/{id} {
+      allow read: if signedIn();
+      // Registering: the new company must belong to the person creating it and start unverified.
+      allow create: if isAdmin()
+        || signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.kyc == 'pending'
+        && request.resource.data.status == 'active'
+        && request.resource.data.type in ['buyer', 'supplier'];
+      allow update: if isAdmin()
+        // The owner can edit their details, but not verification, suspension, type or ownership.
+        || (ownsCompany(id) && !changed().hasAny(['kyc', 'status', 'type', 'ownerUid']))
+        // A buyer leaving a review updates the supplier's rating.
+        || (hasProfile() && changed().hasOnly(['rating', 'reviews']));
+      allow delete: if isAdmin();
+    }
+
+    // Marketplace data. Any signed-in member with a profile can read and write it.
+    // Tighten these per collection before a public launch.
+    match /{col}/{id} {
+      allow read, write: if hasProfile()
+        && col in ['products', 'rfqs', 'bids', 'samples', 'orders', 'disputes', 'notifs', 'messages'];
+    }
+  }
+}
