@@ -850,15 +850,13 @@
       "eyebrow": "Featured fabric",
       "sample": "Sample available",
       "cta": "Order or sample",
-      "canMake": "What you can make from it",
-      "yardsEach": "~{{yards}} yd each"
+      "canMake": "What you can make from it"
     }
   },
   "make": {
     "title": "What you can make",
     "notFound": "We couldn't find this item.",
     "perPiece": "About {{yards}} yards for one piece",
-    "perPieceShort": "~{{yards}} yd each",
     "howMany": "How many pieces?",
     "fewer": "Fewer pieces",
     "more": "More pieces",

@@ -402,17 +402,12 @@ function CanMake({ roll }: { roll: FabricRollListItem }) {
             style={styles.makeChip}
             onPress={() => router.push({ pathname: "/make/[id]", params: { id: m.id } })}
             accessibilityRole="button"
-            accessibilityLabel={`${t(`make.items.${m.id}.name`)}, ${t("home.hero.yardsEach", { yards: formatNumber(m.yards, 2) })}`}
+            accessibilityLabel={t(`make.items.${m.id}.name`)}
           >
             <Image source={m.image} style={styles.makeThumb} accessibilityIgnoresInvertColors />
-            <View>
-              <Text variant="caption" color="#17262B" style={{ fontWeight: "700", lineHeight: 15 }} numberOfLines={1}>
-                {t(`make.items.${m.id}.name`)}
-              </Text>
-              <Text variant="caption" color="#5B6B6E" style={{ fontSize: 11, lineHeight: 13 }} numeric>
-                {t("home.hero.yardsEach", { yards: formatNumber(m.yards, 2) })}
-              </Text>
-            </View>
+            <Text variant="caption" color="#17262B" style={{ fontWeight: "700" }} numberOfLines={1}>
+              {t(`make.items.${m.id}.name`)}
+            </Text>
             <Ionicons name="chevron-forward" size={14} color="#5B6B6E" />
           </Pressable>
         ))}
