@@ -195,7 +195,6 @@
     "decrease": "Decrease by half a yard",
     "increase": "Increase by half a yard",
     "minCut": "Min {{min}}",
-    "maxPartial": "Max cut {{max}}",
     "wholeRoll": "Whole roll {{available}}",
     "ok": "Valid cut. {{leftover}} yd stays on the roll.",
     "non_positive": "Enter how many yards you need.",

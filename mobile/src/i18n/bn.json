@@ -195,7 +195,6 @@
     "decrease": "আধা গজ কমান",
     "increase": "আধা গজ বাড়ান",
     "minCut": "ন্যূনতম {{min}}",
-    "maxPartial": "সর্বোচ্চ কাট {{max}}",
     "wholeRoll": "পুরো রোল {{available}}",
     "ok": "সঠিক কাট। রোলে {{leftover}} গজ থাকবে।",
     "non_positive": "কত গজ লাগবে লিখুন।",

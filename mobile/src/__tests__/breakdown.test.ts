@@ -1,5 +1,5 @@
 import { rulerStep } from "@/components/YardRuler";
-import { checkBreakdown, maxPartialCut, snapYards } from "@/lib/breakdown";
+import { checkBreakdown, snapYards } from "@/lib/breakdown";
 
 describe("rulerStep", () => {
   it("keeps the tape to at most ~8 labelled marks", () => {
@@ -49,15 +49,6 @@ describe("checkBreakdown", () => {
 
   it("handles decimal stock without float drift", () => {
     expect(checkBreakdown(10.1, 20.2, 10.1).valid).toBe(true);
-  });
-});
-
-describe("maxPartialCut", () => {
-  it("leaves exactly the minimum cut behind", () => {
-    expect(maxPartialCut(100, 10)).toBe(90);
-  });
-  it("returns null when only the whole roll can be taken", () => {
-    expect(maxPartialCut(15, 10)).toBeNull();
   });
 });
 

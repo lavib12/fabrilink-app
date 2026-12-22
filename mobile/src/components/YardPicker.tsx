@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 
-import { checkBreakdown, maxPartialCut, snapYards } from "@/lib/breakdown";
+import { checkBreakdown, snapYards } from "@/lib/breakdown";
 import { formatNumber } from "@/lib/format";
 import { fonts, MIN_TOUCH, radius, spacing, useTheme } from "@/theme";
 
@@ -27,7 +27,6 @@ export function YardPicker({
   const { colors } = useTheme();
   const [text, setText] = useState(String(value));
   const result = checkBreakdown(value, available, minCut);
-  const partialMax = maxPartialCut(available, minCut);
 
   // Keep the text box in sync when the value changes from a button.
   useEffect(() => {
@@ -77,9 +76,6 @@ export function YardPicker({
 
       <Row style={{ flexWrap: "wrap", justifyContent: "center" }}>
         <Chip label={t("breakdown.minCut", { min: formatNumber(minCut) })} onPress={() => set(minCut)} />
-        {partialMax !== null ? (
-          <Chip label={t("breakdown.maxPartial", { max: formatNumber(partialMax) })} onPress={() => set(partialMax)} />
-        ) : null}
         <Chip label={t("breakdown.wholeRoll", { available: formatNumber(available) })} onPress={() => set(available)} />
       </Row>
 

@@ -22,15 +22,6 @@ export function checkBreakdown(requested: number, available: number, minCut: num
   return { valid: true, issue: null, leftover };
 }
 
-/**
- * The largest valid cut that is not the whole roll: leaves exactly `minCut` behind.
- * Returns null when only "take the whole roll" is possible.
- */
-export function maxPartialCut(available: number, minCut: number): number | null {
-  const max = round2(available - minCut);
-  return max >= minCut ? max : null;
-}
-
 /** Clamp + snap a yard value to the stepper grid (0.5 yd, 2 dp). */
 export function snapYards(value: number, available: number, step = 0.5): number {
   if (!Number.isFinite(value)) return 0;
