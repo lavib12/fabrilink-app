@@ -64,8 +64,13 @@ export function FeeBreakdown({
         <View style={{ gap: 2, marginTop: spacing.md }}>
           <Text variant="label">{t("fees.sellerChargesTitle")}</Text>
           <KeyValue label={t("fees.commission")} value={formatBDT(toNumber(seller.platform_commission_fee), 2)} />
-          <KeyValue label={t("fees.cutting")} value={formatBDT(toNumber(seller.cutting_fee), 2)} />
-          <KeyValue label={t("fees.vat")} value={formatBDT(toNumber(seller.vat_tax_amount), 2)} />
+          {/* Only on orders made while these were charged. */}
+          {toNumber(seller.cutting_fee) > 0 ? (
+            <KeyValue label={t("fees.cutting")} value={formatBDT(toNumber(seller.cutting_fee), 2)} />
+          ) : null}
+          {toNumber(seller.vat_tax_amount) > 0 ? (
+            <KeyValue label={t("fees.vat")} value={formatBDT(toNumber(seller.vat_tax_amount), 2)} />
+          ) : null}
         </View>
       ) : null}
     </View>

@@ -16,8 +16,8 @@ export interface FactoryKpis {
 }
 
 /**
- * What the seller receives for one line: the server's figure after FabriLink's fee,
- * cutting and VAT. Orders from before sellers paid those charges store the full price.
+ * What the seller receives for one line: the server's figure after FabriLink's
+ * commission. Orders from before sellers paid it store the full price.
  */
 export function itemPayout(item: Pick<OrderItem, "subtotal" | "factory_payout_amount">): number {
   return item.factory_payout_amount != null ? toNumber(item.factory_payout_amount) : toNumber(item.subtotal);

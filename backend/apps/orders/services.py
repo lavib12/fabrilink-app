@@ -18,11 +18,9 @@ from common.utils import generate_reference_code
 
 from .models import Cart, CartItem, Order, OrderItem, OrderStatusChoices, OrderTrackingEvent
 
-# Platform Fee Rates
-COMMISSION_RATE = Decimal("0.04")  # 4% Platform commission
-CUTTING_FEE = Decimal("150.00")  # ৳150 for each roll cut, whatever the yards
+# What FabriLink charges
+COMMISSION_RATE = Decimal("0.04")  # 4% of the sale, the only thing taken from the seller
 STANDARD_DELIVERY_FEE = Decimal("120.00")  # ৳120 courier flat fee
-BD_VAT_RATE = Decimal("0.15")  # 15% VAT on commission & cutting service
 
 PURCHASABLE_ROLL_STATUSES = (RollStatusChoices.ACTIVE, RollStatusChoices.RESERVED_PARTIAL)
 
@@ -78,23 +76,20 @@ STATUS_EVENT_TITLES = {
 
 def seller_charges(line_total: Decimal) -> dict[str, Decimal]:
     """
-    What FabriLink keeps from the seller for one roll cut: the 4% platform fee, the
-    flat cutting fee (each roll is cut on its own), and 15% VAT on those two. The rest is
-    the seller's payout. The buyer pays none of these.
+    What FabriLink keeps from the seller for one line: a 4% commission and nothing else.
+    The rest is the seller's payout. The buyer doesn't pay it.
     """
     cents = Decimal("0.01")
     commission = (line_total * COMMISSION_RATE).quantize(cents)
-    cutting = CUTTING_FEE
-    vat = ((commission + cutting) * BD_VAT_RATE).quantize(cents)
-    payout = max(line_total - commission - cutting - vat, Decimal("0.00")).quantize(cents)
-    return {"commission": commission, "cutting": cutting, "vat": vat, "payout": payout}
+    return {"commission": commission, "payout": (line_total - commission).quantize(cents)}
 
 
 def calculate_order_fees(lines: list[tuple[Decimal, Decimal]]) -> dict[str, Decimal]:
     """
     Order totals from (yards, line_total) pairs. The buyer pays the fabric price plus
-    delivery. The platform fee, cutting fee and VAT are recorded on the order too, but
-    they come out of the sellers' payouts (see `seller_charges`), not the buyer's bill.
+    delivery. The commission is recorded on the order too, but it comes out of the
+    sellers' payouts (see `seller_charges`), not the buyer's bill. The cutting fee and
+    VAT are always zero now; the fields stay for orders made when they were charged.
     """
     zero = Decimal("0.00")
     lines = [(y, t) for y, t in lines if y > 0]
@@ -108,19 +103,16 @@ def calculate_order_fees(lines: list[tuple[Decimal, Decimal]]) -> dict[str, Deci
             "total_amount": zero,
         }
     subtotal = sum((t for _, t in lines), zero)
-    charges = [seller_charges(t) for _, t in lines]
-    commission = sum((c["commission"] for c in charges), zero)
-    cutting = sum((c["cutting"] for c in charges), zero)
-    vat = sum((c["vat"] for c in charges), zero)
+    commission = sum((seller_charges(t)["commission"] for _, t in lines), zero)
     delivery = STANDARD_DELIVERY_FEE
     total = (subtotal + delivery).quantize(Decimal("0.01"))
 
     return {
         "items_subtotal": subtotal.quantize(Decimal("0.01")),
         "platform_commission_fee": commission,
-        "cutting_fee": cutting,
+        "cutting_fee": zero,
         "delivery_fee": delivery,
-        "vat_tax_amount": vat,
+        "vat_tax_amount": zero,
         "total_amount": total,
     }
 

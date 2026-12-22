@@ -140,7 +140,7 @@ export default function FactoryDashboard() {
         ))
       )}
 
-      {/* Payouts: sales, minus FabriLink's fee, cutting and VAT, gives what the mill receives. */}
+      {/* Payouts: sales, minus FabriLink's commission, gives what the mill receives. */}
       <Card style={{ gap: 2, marginTop: spacing.sm }}>
         <Text variant="subheading" style={{ marginBottom: spacing.sm }}>
           {t("factory.payoutsTitle")}

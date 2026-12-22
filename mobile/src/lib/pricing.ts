@@ -2,14 +2,11 @@
  * Prices — mirror `calculate_order_fees` and `seller_charges` in
  * backend/apps/orders/services.py, including Python Decimal's default banker's rounding.
  *
- * The buyer pays the fabric price plus delivery. The platform fee, cutting fee and VAT
- * on them are taken from the seller's payout for each roll.
+ * The buyer pays the fabric price plus delivery. FabriLink keeps a 4% commission
+ * from the seller's payout and nothing else.
  */
 export const COMMISSION_RATE = 0.04;
-/** For each roll cut, whatever the yards. */
-export const CUTTING_FEE = 150;
 export const STANDARD_DELIVERY_FEE = 120;
-export const VAT_RATE = 0.15;
 
 /** What the buyer pays. */
 export interface FeeEstimate {
@@ -21,8 +18,6 @@ export interface FeeEstimate {
 /** What FabriLink keeps from the seller for one roll, and what the seller receives. */
 export interface SellerCharges {
   commission: number;
-  cutting: number;
-  vat: number;
   payout: number;
 }
 
@@ -53,8 +48,5 @@ export function estimateFees(lines: PricedLine[]): FeeEstimate {
 
 export function sellerCharges(lineTotal: number): SellerCharges {
   const commission = roundHalfEven2(lineTotal * COMMISSION_RATE);
-  const cutting = CUTTING_FEE;
-  const vat = roundHalfEven2((commission + cutting) * VAT_RATE);
-  const payout = Math.max(roundHalfEven2(lineTotal - commission - cutting - vat), 0);
-  return { commission, cutting, vat, payout };
+  return { commission, payout: roundHalfEven2(lineTotal - commission) };
 }

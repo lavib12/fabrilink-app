@@ -984,7 +984,7 @@ export const FactoryDashboardPage: React.FC = () => {
               <p className="text-xl font-extrabold text-foreground mt-0.5">{formatBDT(grossSalesRevenue)}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">FabriLink Charges (platform fee, cutting, VAT)</p>
+              <p className="text-muted-foreground">FabriLink Commission</p>
               <p className="text-xl font-extrabold text-muted-foreground mt-0.5">{formatBDT(grossSalesRevenue - netEarnings)}</p>
             </div>
             <div>

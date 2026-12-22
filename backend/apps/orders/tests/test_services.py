@@ -105,19 +105,17 @@ def test_add_to_cart_and_checkout_flow(buyer_company, fabric_roll):
     assert fabric_roll.status == "RESERVED_PARTIAL"
 
 
-def test_seller_pays_the_platform_charges():
-    # 10 yd at 390: fee 4% = 156, cutting 150, VAT 15% of 306 = 45.90
+def test_seller_pays_only_the_commission():
+    # 10 yd at 390: 4% of 3900 = 156
     c = seller_charges(Decimal("3900.00"))
     assert c == {
         "commission": Decimal("156.00"),
-        "cutting": Decimal("150.00"),
-        "vat": Decimal("45.90"),
-        "payout": Decimal("3548.10"),
+        "payout": Decimal("3744.00"),
     }
 
 
-def test_seller_payout_never_goes_below_zero():
-    assert seller_charges(Decimal("100.00"))["payout"] == Decimal("0.00")
+def test_a_small_sale_pays_the_same_rate():
+    assert seller_charges(Decimal("100.00"))["payout"] == Decimal("96.00")
 
 
 def test_buyer_pays_fabric_and_delivery_only():
@@ -125,8 +123,7 @@ def test_buyer_pays_fabric_and_delivery_only():
     assert fees["items_subtotal"] == Decimal("4900.00")
     assert fees["delivery_fee"] == Decimal("120.00")
     assert fees["total_amount"] == Decimal("5020.00")
-    # Each roll is cut on its own, so each pays the cutting fee, whatever its yards.
-    assert fees["cutting_fee"] == Decimal("300.00")
+    assert fees["cutting_fee"] == fees["vat_tax_amount"] == Decimal("0.00")
     assert fees["platform_commission_fee"] == Decimal("156.00") + Decimal("40.00")
 
 
@@ -134,6 +131,6 @@ def test_buyer_pays_fabric_and_delivery_only():
 def test_checkout_records_seller_payout(buyer_company, fabric_roll):
     add_item_to_cart(buyer=buyer_company, roll_id=str(fabric_roll.id), requested_yards=Decimal("20.00"))
     order = checkout_cart(buyer=buyer_company, payment_method="BKASH")
-    # 20 yd x 200 = 4000; fee 160, cutting 150, VAT 46.50
+    # 20 yd x 200 = 4000; the 4% commission is 160
     assert order.total_amount == Decimal("4120.00")
-    assert order.items.first().factory_payout_amount == Decimal("3643.50")
+    assert order.items.first().factory_payout_amount == Decimal("3840.00")

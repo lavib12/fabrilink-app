@@ -252,8 +252,8 @@ When a boutique requests a partial cut ($y_{req}$) from a factory roll of total 
 The buyer pays the fabric and delivery only:
 $$\text{Buyer Total} = (\text{Yardage} \times \text{Price/yd}) + \text{Courier Fee (৳120 per order)}$$
 
-FabriLink's charges come out of the seller's payout, for each roll cut:
-$$\text{Seller Payout} = \text{Fabric Price} - \text{Platform Fee (4\%)} - \text{Cutting Fee (৳150)} - \text{VAT (15\% of those two fees)}$$
+FabriLink keeps only a 4% commission, taken from the seller's payout:
+$$\text{Seller Payout} = \text{Fabric Price} - \text{Commission (4\%)}$$
 
 ### 3. Concurrency Protection
 Roll reservations execute within database transactions with row-level locks:
