@@ -445,6 +445,10 @@ export interface OrderItem {
   subtotal: string;
   /** Sent to the seller and admins only: what the seller receives after FabriLink's charges. */
   factory_payout_amount?: string;
+  /** Admins only: where FabriLink's vehicle collects this line. */
+  seller_name?: string;
+  seller_phone?: string;
+  seller_address?: string;
   status: string;
 }
 
@@ -458,6 +462,8 @@ export interface TrackingEvent {
   created_at: string;
 }
 
+export type DeliveryBy = "SELLER" | "FABRILINK";
+
 export interface Order extends Fees {
   id: string;
   order_number: string;
@@ -467,6 +473,13 @@ export interface Order extends Fees {
   payment_method: PaymentMethod | string;
   payment_status: OrderPaymentStatus;
   delivery_notes: string;
+  /** Blank until the seller packs the order. */
+  delivery_by?: DeliveryBy | "";
+  /** Admins always; the seller only when they deliver the order themselves. */
+  buyer_phone?: string;
+  /** Sellers only: the one step they can take now, or null. */
+  seller_next_status?: OrderStatus | null;
+  can_seller_deliver?: boolean;
   cancellation_reason: string;
   items: OrderItem[];
   tracking_events: TrackingEvent[];

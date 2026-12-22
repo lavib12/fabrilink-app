@@ -60,7 +60,7 @@ def setup(db):
         is_custom_profile=True,
     )
     add_item_to_cart(buyer=buyer, roll_id=str(roll.id), requested_yards=Decimal("20"))
-    # Cash on delivery, so the order is ready for the hub without a payment proof.
+    # Cash on delivery, so the order is ready for the seller without a payment proof.
     order = checkout_cart(buyer=buyer, payment_method="COD")
     return {
         "buyer_user": buyer_user,
@@ -99,15 +99,16 @@ def test_buyer_cancel_restocks_roll(setup):
     assert setup["roll"].available_yards == Decimal("100")
 
 
-def test_hub_cannot_move_order_backwards(setup):
-    hub = User.objects.create_user(
-        email="h@t.com", phone="+8801700000004", role=RoleChoices.HUB_STAFF
+def test_order_never_moves_backwards_or_into_a_hub_step(setup):
+    admin = User.objects.create_user(
+        email="h@t.com", phone="+8801700000004", role=RoleChoices.ADMIN
     )
     client = APIClient()
-    client.force_authenticate(user=hub)
+    client.force_authenticate(user=admin)
     url = f"/api/v1/orders/{setup['order'].id}/status/"
-    assert client.patch(url, {"status": "PACKED"}, format="json").status_code == 200
     assert client.patch(url, {"status": "AT_HUB"}, format="json").status_code == 400
+    assert client.patch(url, {"status": "PACKED"}, format="json").status_code == 200
+    assert client.patch(url, {"status": "CUTTING"}, format="json").status_code == 400
 
 
 def test_private_profile_hidden_from_other_buyers(setup):

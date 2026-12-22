@@ -16,7 +16,15 @@ from common.exceptions import (
 )
 from common.utils import generate_reference_code
 
-from .models import Cart, CartItem, Order, OrderItem, OrderStatusChoices, OrderTrackingEvent
+from .models import (
+    Cart,
+    CartItem,
+    DeliveryByChoices,
+    Order,
+    OrderItem,
+    OrderStatusChoices,
+    OrderTrackingEvent,
+)
 
 # What FabriLink charges
 COMMISSION_RATE = Decimal("0.04")  # 4% of the sale, the only thing taken from the seller
@@ -24,8 +32,8 @@ STANDARD_DELIVERY_FEE = Decimal("120.00")  # ৳120 courier flat fee
 
 PURCHASABLE_ROLL_STATUSES = (RollStatusChoices.ACTIVE, RollStatusChoices.RESERVED_PARTIAL)
 
-# Forward-only fulfilment pipeline. The hub may skip intermediate steps
-# (e.g. PAID -> AT_HUB when the mill drops off directly) but never move backwards.
+# Forward-only fulfilment pipeline. The seller cuts and packs the fabric, then either
+# delivers it or hands it to FabriLink's vehicle. Orders never move backwards.
 FULFILMENT_PIPELINE = [
     OrderStatusChoices.PAID_CREDIT_APPROVED,
     OrderStatusChoices.PICKUP_SCHEDULED,
@@ -38,6 +46,16 @@ FULFILMENT_PIPELINE = [
     OrderStatusChoices.DELIVERED,
     OrderStatusChoices.COMPLETED,
 ]
+# Steps from when fabric went through a cutting hub. Orders already there can still move
+# on, but nothing new enters them.
+RETIRED_STATUSES = {
+    OrderStatusChoices.PICKUP_SCHEDULED,
+    OrderStatusChoices.PICKED_UP,
+    OrderStatusChoices.AT_HUB,
+    OrderStatusChoices.CUT_DONE,
+}
+# Steps each seller finishes for their own lines, also stored on OrderItem.status.
+ITEM_STEPS = (OrderStatusChoices.CUTTING, OrderStatusChoices.PACKED)
 # Paid by sending money and proving it (TrxID / bank reference). These orders wait in
 # REQUESTED ("awaiting payment") until an admin verifies the proof in apps.payments.
 MANUAL_PAYMENT_METHODS = {"BKASH", "NAGAD", "BANK_TRANSFER", "SSLCOMMERZ"}
@@ -359,7 +377,7 @@ def checkout_cart(
             f"{total_yards} yards held for you. Send the payment and submit the transaction ID in the app "
             "to start cutting. On an older app version, send the transaction ID to FabriLink support."
             if awaiting_payment
-            else f"Breakdown hold confirmed for {total_yards} yards. Cutting job dispatched to Tejgaon Hub."
+            else f"Breakdown hold confirmed for {total_yards} yards. The seller will cut and pack them."
         ),
         location="FabriLink Central Clearing",
         actor=actor,
@@ -371,7 +389,7 @@ def checkout_cart(
 
 
 def is_valid_transition(from_status: str, to_status: str) -> bool:
-    if from_status == to_status:
+    if from_status == to_status or to_status in RETIRED_STATUSES:
         return False
     if to_status == OrderStatusChoices.CANCELLED:
         return from_status in CANCELLABLE_STATUSES
@@ -421,8 +439,14 @@ def transition_order_status(
     actor=None,
     notes: str = "",
     location: str = "",
+    delivery_by: str = "",
+    sync_items: bool = True,
 ) -> Order:
-    """Moves an order through its lifecycle, recording an auditable tracking event."""
+    """
+    Moves an order through its lifecycle, recording an auditable tracking event.
+    `sync_items` marks every line as cut/packed too; sellers mark only their own lines
+    (see `advance_order_as_seller`).
+    """
     order = Order.objects.select_for_update().filter(id=order_id).first()
     if not order:
         raise NotFoundError("Order not found.")
@@ -440,8 +464,13 @@ def transition_order_status(
         _restock_cancelled_order(order, actor=actor)
         order.cancellation_reason = notes
 
+    if new_status in ITEM_STEPS and sync_items:
+        order.items.update(status=new_status)
+    if new_status in (OrderStatusChoices.PACKED, OrderStatusChoices.OUT_FOR_DELIVERY):
+        order.delivery_by = delivery_by or order.delivery_by or DeliveryByChoices.FABRILINK
+
     order.status = new_status
-    order.save(update_fields=["status", "cancellation_reason", "updated_at"])
+    order.save(update_fields=["status", "cancellation_reason", "delivery_by", "updated_at"])
 
     OrderTrackingEvent.objects.create(
         order=order,
@@ -450,7 +479,83 @@ def transition_order_status(
         title=STATUS_EVENT_TITLES.get(new_status, "Order updated"),
         # Only a real note from staff or the buyer; the app explains each step itself.
         description=notes,
-        location=location or "Tejgaon Central Hub",
+        location=location,
         actor=actor,
     )
     return order
+
+
+def can_seller_deliver(order: Order) -> bool:
+    """
+    A seller may deliver an order themselves only when all of it is theirs and it is
+    already paid. Cash on delivery goes with FabriLink's vehicle, which collects the money.
+    """
+    sellers = {item.fabric_roll.factory_id for item in order.items.select_related("fabric_roll")}
+    return len(sellers) == 1 and order.payment_method != "COD"
+
+
+def seller_next_status(order: Order, company: Company) -> str | None:
+    """The one step this seller can take now, or None if it isn't their turn."""
+    mine = {
+        item.status
+        for item in order.items.select_related("fabric_roll")
+        if item.fabric_roll.factory_id == company.id
+    }
+    if not mine:
+        return None
+    if order.status in (
+        OrderStatusChoices.PAID_CREDIT_APPROVED,
+        OrderStatusChoices.PICKUP_SCHEDULED,
+        OrderStatusChoices.CUTTING,
+        OrderStatusChoices.CUT_DONE,
+    ):
+        if "PENDING" in mine and order.status != OrderStatusChoices.CUT_DONE:
+            return OrderStatusChoices.CUTTING
+        return None if mine == {OrderStatusChoices.PACKED} else OrderStatusChoices.PACKED
+    if order.delivery_by == DeliveryByChoices.SELLER:
+        return {
+            OrderStatusChoices.PACKED: OrderStatusChoices.OUT_FOR_DELIVERY,
+            OrderStatusChoices.OUT_FOR_DELIVERY: OrderStatusChoices.DELIVERED,
+        }.get(order.status)
+    return None
+
+
+@transaction.atomic
+def advance_order_as_seller(
+    *, order_id: str, company: Company, new_status: str, delivery_by: str = "", actor=None
+) -> Order:
+    """
+    The seller's own step: cut, pack, and (if they deliver it) send and hand over.
+    An order can hold fabric from several sellers, so it is packed only when they all are.
+    """
+    order = Order.objects.select_for_update().filter(id=order_id).first()
+    if not order:
+        raise NotFoundError("Order not found.")
+    if new_status != seller_next_status(order, company):
+        raise InvalidStateTransitionError(
+            f"Order {order.order_number} can't be moved to {new_status} by the seller now."
+        )
+
+    if new_status in ITEM_STEPS:
+        if new_status == OrderStatusChoices.PACKED:
+            delivery_by = delivery_by or DeliveryByChoices.FABRILINK
+            if delivery_by == DeliveryByChoices.SELLER and not can_seller_deliver(order):
+                raise ValidationError(
+                    "FabriLink's vehicle delivers this order. Choose FabriLink delivery.",
+                    code="seller_delivery_not_allowed",
+                )
+        order.items.filter(fabric_roll__factory=company).update(status=new_status)
+        waiting_for_others = (
+            new_status == OrderStatusChoices.PACKED
+            and order.items.exclude(status=OrderStatusChoices.PACKED).exists()
+        )
+        if waiting_for_others or order.status == new_status:
+            return order
+
+    return transition_order_status(
+        order_id=order_id,
+        new_status=new_status,
+        actor=actor,
+        delivery_by=delivery_by,
+        sync_items=False,
+    )

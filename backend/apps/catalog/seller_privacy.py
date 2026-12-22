@@ -16,7 +16,7 @@ def viewer_is_staff(user) -> bool:
     return bool(
         user
         and user.is_authenticated
-        and (user.is_staff or getattr(user, "role", None) in ("ADMIN", "HUB_STAFF"))
+        and (user.is_staff or getattr(user, "role", None) == "ADMIN")
     )
 
 

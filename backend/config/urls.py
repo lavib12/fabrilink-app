@@ -20,7 +20,6 @@ api_v1_patterns = [
     path("catalog/", include("apps.catalog.urls", namespace="catalog")),
     path("inventory/", include("apps.inventory.urls", namespace="inventory")),
     path("orders/", include("apps.orders.urls", namespace="orders")),
-    path("hub/", include("apps.hub.urls", namespace="hub")),
     path("shipping/", include("apps.shipping.urls", namespace="shipping")),
     path("payments/", include("apps.payments.urls", namespace="payments")),
     path("matching/", include("apps.matching.urls", namespace="matching")),

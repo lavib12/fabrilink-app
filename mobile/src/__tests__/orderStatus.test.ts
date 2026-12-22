@@ -8,9 +8,16 @@ import {
 
 describe("isValidTransition (mirrors is_valid_transition)", () => {
   it("allows moving forward, including skipping steps", () => {
-    expect(isValidTransition("PAID_CREDIT_APPROVED", "PICKUP_SCHEDULED")).toBe(true);
+    expect(isValidTransition("PACKED", "OUT_FOR_DELIVERY")).toBe(true);
     expect(isValidTransition("PAID_CREDIT_APPROVED", "CUTTING")).toBe(true); // backend test case
-    expect(isValidTransition("CUTTING", "PACKED")).toBe(true); // web hub skips CUT_DONE
+    expect(isValidTransition("CUTTING", "PACKED")).toBe(true);
+  });
+
+  it("never enters the retired hub steps", () => {
+    expect(isValidTransition("PAID_CREDIT_APPROVED", "PICKUP_SCHEDULED")).toBe(false);
+    expect(isValidTransition("PAID_CREDIT_APPROVED", "AT_HUB")).toBe(false);
+    expect(nextPipelineStatus("PAID_CREDIT_APPROVED")).toBe("CUTTING");
+    expect(nextPipelineStatus("CUTTING")).toBe("PACKED");
   });
 
   it("never moves backwards or stays put", () => {

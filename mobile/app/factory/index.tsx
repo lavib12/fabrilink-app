@@ -6,7 +6,7 @@ import { RefreshControl, ScrollView, View } from "react-native";
 
 import { StatusBadge } from "@/components/orders";
 import { Button, Card, Divider, ErrorState, KeyValue, ListSkeleton, PressableCard, Row, Text } from "@/components/ui";
-import { useOrders, useRolls, useSampleRequests, useSourcingRequests } from "@/hooks/queries";
+import { useOrders, useRolls, useSourcingRequests } from "@/hooks/queries";
 import { computeFactoryKpis } from "@/lib/factoryStats";
 import { formatBDT, formatNumber } from "@/lib/format";
 import { useAuth } from "@/store/auth";
@@ -21,14 +21,11 @@ export default function FactoryDashboard() {
   const rolls = useRolls(MINE);
   const orders = useOrders();
   const requests = useSourcingRequests("OPEN");
-  const samples = useSampleRequests({ status: "REQUESTED" });
-  const waitingSamples = samples.data?.length ?? 0;
 
   const refreshing = rolls.isRefetching || orders.isRefetching;
   const refresh = () => {
     void rolls.refetch();
     void orders.refetch();
-    void samples.refetch();
   };
 
   if (rolls.isPending || orders.isPending) return <ListSkeleton rows={4} />;
@@ -36,7 +33,7 @@ export default function FactoryDashboard() {
   if (orders.isError) return <ErrorState error={orders.error} onRetry={refresh} />;
 
   const k = computeFactoryKpis(rolls.data, orders.data);
-  const pickups = orders.data.filter((o) => o.status === "PAID_CREDIT_APPROVED" || o.status === "PICKUP_SCHEDULED");
+  const toDo = orders.data.filter((o) => o.seller_next_status);
   const openRequests = requests.data?.length ?? 0;
 
   return (
@@ -51,7 +48,7 @@ export default function FactoryDashboard() {
 
       <Row style={{ gap: spacing.md }}>
         <Kpi icon="layers" label={t("factory.yardsListed")} value={formatNumber(k.yardsListed, 0)} sub={t("factory.rollsCount", { count: k.activeRolls })} />
-        <Kpi icon="cube" label={t("factory.awaitingPickup")} value={String(k.awaitingPickup)} sub={t("factory.orders")} />
+        <Kpi icon="cube" label={t("factory.toDoTitle")} value={String(k.toDo)} sub={t("factory.orders")} />
       </Row>
       <Row style={{ gap: spacing.md }}>
         <Kpi icon="trending-up" label={t("factory.grossRevenue")} value={formatBDT(k.grossRevenue)} sub={t("factory.excludesCancelled")} />
@@ -82,40 +79,19 @@ export default function FactoryDashboard() {
         </PressableCard>
       ) : null}
 
-      {waitingSamples > 0 ? (
-        <PressableCard
-          onPress={() => router.push("/samples")}
-          style={{ backgroundColor: colors.primarySoft, borderColor: colors.primary, gap: 4 }}
-          accessibilityLabel={t("factory.samplesTeaser", { count: waitingSamples })}
-        >
-          <Row style={{ justifyContent: "space-between" }}>
-            <Row style={{ flex: 1, gap: spacing.sm }}>
-              <Ionicons name="cube-outline" size={20} color={colors.primary} />
-              <Text variant="label" color={colors.primary} style={{ flex: 1 }}>
-                {t("factory.samplesTeaser", { count: waitingSamples })}
-              </Text>
-            </Row>
-            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
-          </Row>
-          <Text variant="caption" muted>
-            {t("factory.samplesTeaserBody")}
-          </Text>
-        </PressableCard>
-      ) : null}
-
-      {/* Pickups — what the hub van collects next, as on the web "Pickup schedules" tab. */}
+      {/* Orders waiting for this seller to cut, pack or deliver. */}
       <View style={{ gap: spacing.sm, marginTop: spacing.sm }}>
-        <Text variant="subheading">{t("factory.pickupsTitle")}</Text>
+        <Text variant="subheading">{t("factory.toDoTitle")}</Text>
         <Text variant="caption" muted>
-          {t("factory.pickupsIntro")}
+          {t("factory.toDoIntro")}
         </Text>
       </View>
-      {pickups.length === 0 ? (
+      {toDo.length === 0 ? (
         <Card>
-          <Text muted>{t("factory.noPickups")}</Text>
+          <Text muted>{t("factory.toDoEmpty")}</Text>
         </Card>
       ) : (
-        pickups.map((o) => (
+        toDo.map((o) => (
           <PressableCard
             key={o.id}
             onPress={() => router.push({ pathname: "/order/[id]", params: { id: o.id } })}
@@ -136,6 +112,9 @@ export default function FactoryDashboard() {
                 </Text>
               </Row>
             ))}
+            <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }}>
+              {t(`sellerStep.${o.seller_next_status}.action`)}
+            </Text>
           </PressableCard>
         ))
       )}

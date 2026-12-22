@@ -152,8 +152,7 @@ export function ProfileScreen() {
         ) : null}
         {user.role === "FACTORY" ? (
           <>
-            <LinkRow icon="megaphone-outline" label={t("profile.linkBuyerRequests")} onPress={() => router.push("/requests")} />
-            <LinkRow icon="cube-outline" label={t("profile.linkSampleRequests")} onPress={() => router.push("/samples")} />
+            <LinkRow icon="megaphone-outline" label={t("profile.linkBuyerRequests")} onPress={() => router.push("/requests")} last={!company} />
             {company ? (
               <LinkRow
                 icon="storefront-outline"
@@ -171,9 +170,6 @@ export function ProfileScreen() {
             <LinkRow icon="cube-outline" label={t("profile.linkSampleRequests")} onPress={() => router.push("/samples")} />
             <LinkRow icon="key-outline" label={t("resets.title")} onPress={() => router.push("/password-resets")} last />
           </>
-        ) : null}
-        {user.role === "HUB_STAFF" ? (
-          <LinkRow icon="barcode-outline" label={t("tabs.scan")} onPress={() => router.navigate("/hub/scan")} last />
         ) : null}
       </Card>
 

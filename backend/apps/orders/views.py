@@ -20,6 +20,7 @@ from .serializers import (
 )
 from .services import (
     add_item_to_cart,
+    advance_order_as_seller,
     calculate_order_fees,
     checkout_cart,
     credit_summary,
@@ -28,7 +29,7 @@ from .services import (
 
 
 def _is_operations_staff(user) -> bool:
-    return bool(user.is_staff or user.role in ("ADMIN", "HUB_STAFF"))
+    return bool(user.is_staff or user.role == "ADMIN")
 
 
 def _get_buyer_company(user):
@@ -40,7 +41,7 @@ def _get_buyer_company(user):
 
 def _scoped_orders(user):
     """Return the orders the user may see, with items limited to what they may see."""
-    base_items = OrderItem.objects.select_related("fabric_roll")
+    base_items = OrderItem.objects.select_related("fabric_roll__factory", "fabric_roll__location_address")
     if _is_operations_staff(user):
         return Order.objects.select_related("buyer").prefetch_related(
             Prefetch("items", queryset=base_items), "tracking_events", "payment_submissions"
@@ -261,8 +262,24 @@ class OrderStatusUpdateView(APIView):
         serializer.is_valid(raise_exception=True)
         new_status = serializer.validated_data["status"]
 
-        # Hub staff / admins drive fulfilment. Buyers may only cancel their own order.
-        if not _is_operations_staff(request.user):
+        # The seller cuts, packs and may deliver; admins can move any order.
+        # Buyers may only cancel their own order.
+        delivery_by = serializer.validated_data.get("delivery_by", "")
+        company = get_user_primary_company(request.user.id)
+        is_ops = _is_operations_staff(request.user)
+        if not is_ops and company and company.company_type == CompanyTypeChoices.FACTORY:
+            # No free text from the seller: the buyer reads it, and the seller stays private.
+            advance_order_as_seller(
+                order_id=str(order.id),
+                company=company,
+                new_status=new_status,
+                delivery_by=delivery_by,
+                actor=request.user,
+            )
+            fresh_order = _scoped_orders(request.user).get(id=order.id)
+            return Response({"success": True, "data": OrderDetailSerializer(fresh_order, context={"request": request}).data})
+
+        if not is_ops:
             is_own_order = order.buyer.user_id == request.user.id
             if not (is_own_order and new_status == OrderStatusChoices.CANCELLED):
                 raise PermissionDeniedError(
@@ -281,6 +298,7 @@ class OrderStatusUpdateView(APIView):
             actor=request.user,
             notes=serializer.validated_data.get("notes", ""),
             location=serializer.validated_data.get("location", ""),
+            delivery_by=delivery_by,
         )
 
         fresh_order = _scoped_orders(request.user).get(id=order.id)

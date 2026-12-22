@@ -34,17 +34,6 @@ class IsBuyer(BasePermission):
         )
 
 
-class IsHubStaff(BasePermission):
-    """Allows access to Hub Staff users (or Admin)."""
-
-    def has_permission(self, request, view):
-        return bool(
-            request.user
-            and request.user.is_authenticated
-            and (request.user.role == "HUB_STAFF" or request.user.is_staff)
-        )
-
-
 class IsVerifiedCompany(BasePermission):
     """Ensures the authenticated user has an APPROVED company status before transacting."""
 

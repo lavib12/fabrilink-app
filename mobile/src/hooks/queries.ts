@@ -7,7 +7,7 @@ import { matchingApi } from "@/api/endpoints/matching";
 import { paymentsApi } from "@/api/endpoints/payments";
 import { samplesApi } from "@/api/endpoints/samples";
 import type {
-  Cart,
+  DeliveryBy, Cart,
   FabricRollCreate,
   FabricRollUpdate,
   OrderStatus,
@@ -321,8 +321,8 @@ export const useOrder = (id: string | undefined) =>
 export function useUpdateOrderStatus() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { id: string; status: OrderStatus; notes?: string; location?: string }) =>
-      ordersApi.updateStatus(v.id, v.status, v.notes, v.location),
+    mutationFn: (v: { id: string; status: OrderStatus; notes?: string; location?: string; deliveryBy?: DeliveryBy }) =>
+      ordersApi.updateStatus(v.id, v.status, v.notes, v.location, v.deliveryBy),
     onSuccess: (order) => {
       qc.setQueryData(queryKeys.order(order.id), order);
       void qc.invalidateQueries({ queryKey: ["orders"] });

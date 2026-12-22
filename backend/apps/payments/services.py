@@ -216,7 +216,7 @@ def review_payment(*, submission: PaymentSubmission, action: str, actor, note: s
             from_status=OrderStatusChoices.REQUESTED,
             to_status=OrderStatusChoices.PAID_CREDIT_APPROVED,
             title="Payment confirmed",
-            description=f"{submission.get_method_display()} payment {submission.transaction_id} verified. Cutting job sent to the hub.",
+            description=f"{submission.get_method_display()} payment {submission.transaction_id} verified. The seller can start cutting.",
             location="FabriLink Accounts",
             actor=actor,
         )

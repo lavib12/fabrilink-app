@@ -14,7 +14,7 @@ export default function BuyerLayout() {
   const cartCount = cart.data?.items.length ?? 0;
 
   return (
-    <RoleGate roles={["BUYER"]} allowAnonymous>
+    <RoleGate roles={["BUYER", "HUB_STAFF"]} allowAnonymous>
       <Tabs screenOptions={screenOptions}>
         <Tabs.Screen
           name="index"

@@ -34,6 +34,7 @@ def world(db):
     )
     mill_user, mill = _company("f@s.com", "+8801720000004", RoleChoices.FACTORY, CompanyTypeChoices.FACTORY)
     rival_user, _ = _company("r@s.com", "+8801720000005", RoleChoices.FACTORY, CompanyTypeChoices.FACTORY)
+    admin_user = User.objects.create_user(email="a@s.com", phone="+8801720000009", role=RoleChoices.ADMIN)
     cat = FabricCategory.objects.create(name="Woven", slug="woven-s")
     ftype = FabricType.objects.create(category=cat, name="Poplin", slug="poplin-s")
 
@@ -47,7 +48,7 @@ def world(db):
 
     return {
         "buyer_user": buyer_user, "buyer": buyer, "other_user": other_user, "other": other,
-        "pending_user": pending_user, "mill_user": mill_user, "rival_user": rival_user,
+        "pending_user": pending_user, "mill_user": mill_user, "admin_user": admin_user, "rival_user": rival_user,
         "roll": roll("ROL-S-1"),
         "no_samples": roll("ROL-S-2", is_sample_available=False),
         "private_other": roll("ROL-S-3", target_buyer=other, is_custom_profile=True),
@@ -60,7 +61,7 @@ def _request(world, **body):
     )
 
 
-def test_buyer_requests_sample_and_mill_sees_it(world):
+def test_buyer_requests_sample_and_only_fabrilink_sees_it(world):
     res = _request(world, notes="Need to check hand-feel")
     assert res.status_code == 201
     data = res.data["data"]
@@ -68,8 +69,9 @@ def test_buyer_requests_sample_and_mill_sees_it(world):
     assert data["swatch_size"] == "HALF_YARD"
     assert data["roll_code"] == "ROL-S-1"
 
-    assert len(_client(world["mill_user"]).get(URL).data["data"]) == 1
-    # Other buyers and other mills can't see it.
+    assert len(_client(world["admin_user"]).get(URL).data["data"]) == 1
+    # FabriLink sends the samples, so the mill isn't involved; other buyers can't see it.
+    assert _client(world["mill_user"]).get(URL).data["data"] == []
     assert _client(world["other_user"]).get(URL).data["data"] == []
     assert _client(world["rival_user"]).get(URL).data["data"] == []
 
@@ -94,21 +96,21 @@ def test_cannot_sample_hidden_or_sample_free_rolls(world):
 def test_status_flow_and_permissions(world):
     sample_id = _request(world).data["data"]["id"]
     status_url = f"{URL}{sample_id}/status/"
-    mill = _client(world["mill_user"])
+    admin = _client(world["admin_user"])
     buyer = _client(world["buyer_user"])
 
-    # The buyer can't accept their own request; a rival mill can't see it at all.
+    # The buyer can't accept their own request; the mill can't see it at all.
     assert buyer.post(status_url, {"status": "ACCEPTED"}, format="json").status_code == 400
-    assert _client(world["rival_user"]).post(status_url, {"status": "ACCEPTED"}, format="json").status_code == 404
+    assert _client(world["mill_user"]).post(status_url, {"status": "ACCEPTED"}, format="json").status_code == 404
 
-    assert mill.post(status_url, {"status": "ACCEPTED"}, format="json").data["data"]["status"] == "ACCEPTED"
-    res = mill.post(status_url, {"status": "SHIPPED", "note": "Sundarban courier #A12"}, format="json")
+    assert admin.post(status_url, {"status": "ACCEPTED"}, format="json").data["data"]["status"] == "ACCEPTED"
+    res = admin.post(status_url, {"status": "SHIPPED", "note": "Sundarban courier #A12"}, format="json")
     assert res.data["data"]["status"] == "SHIPPED"
     assert res.data["data"]["factory_note"] == "Sundarban courier #A12"
 
     assert buyer.post(status_url, {"status": "DELIVERED"}, format="json").data["data"]["status"] == "DELIVERED"
     # Finished requests can't move again, and a new one is allowed.
-    assert mill.post(status_url, {"status": "DECLINED"}, format="json").status_code == 400
+    assert admin.post(status_url, {"status": "DECLINED"}, format="json").status_code == 400
     assert _request(world).status_code == 201
 
 
@@ -124,5 +126,5 @@ def test_buyer_sees_fabrilink_not_the_mill_on_samples(world):
     assert res.data["data"]["factory_id"] is None
     listed = _client(world["buyer_user"]).get(URL).data["data"]
     assert all(s["factory_name"] == "FabriLink verified mill" for s in listed)
-    mill_view = _client(world["mill_user"]).get(URL).data["data"]
-    assert mill_view[0]["factory_name"] != "FabriLink verified mill"
+    admin_view = _client(world["admin_user"]).get(URL).data["data"]
+    assert admin_view[0]["factory_name"] != "FabriLink verified mill"

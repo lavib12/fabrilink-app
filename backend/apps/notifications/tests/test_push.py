@@ -92,7 +92,7 @@ def test_register_moves_token_and_rejects_junk(world):
     assert not PushDevice.objects.filter(token=token(1)).exists()
 
 
-def test_paid_order_reaches_buyer_mill_and_hub(world, sent, django_capture_on_commit_callbacks):
+def test_paid_order_reaches_buyer_and_mill(world, sent, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         order = _buy(world)
     assert sent == []  # the buyer placed it themselves
@@ -110,7 +110,7 @@ def test_paid_order_reaches_buyer_mill_and_hub(world, sent, django_capture_on_co
     submission = PaymentSubmission.objects.get(order_id=order["id"])
     with django_capture_on_commit_callbacks(execute=True):
         review_payment(submission=submission, action="VERIFY", actor=world["admin"])
-    assert _to(sent) == {token(1), token(2), token(4)}
+    assert _to(sent) == {token(1), token(2)}
     buyer_msg = next(m for m in sent if m["to"] == token(1))
     assert buyer_msg["title"] == f"Order {order['order_number']}"
     assert buyer_msg["body"].startswith("Payment confirmed")
@@ -119,22 +119,22 @@ def test_paid_order_reaches_buyer_mill_and_hub(world, sent, django_capture_on_co
     assert "অর্ডার" in mill_msg["title"]  # the mill's language is Bangla by default
 
 
-def test_hub_steps_reach_buyer_only_and_dead_tokens_are_dropped(world, sent, monkeypatch, django_capture_on_commit_callbacks):
+def test_steps_reach_buyer_and_packed_reaches_admin_and_dead_tokens_are_dropped(world, sent, monkeypatch, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         order = _buy(world, method="COD")
-    assert _to(sent) == {token(2), token(4)}  # paid on delivery: mill and hub hear at once
+    assert _to(sent) == {token(2)}  # paid on delivery: the mill hears at once
 
     sent.clear()
     with django_capture_on_commit_callbacks(execute=True):
-        transition_order_status(order_id=order["id"], new_status=OrderStatusChoices.PICKUP_SCHEDULED, actor=world["hub"])
-    assert _to(sent) == {token(1), token(2)}
+        transition_order_status(order_id=order["id"], new_status=OrderStatusChoices.PACKED, actor=world["mill_user"])
+    assert _to(sent) == {token(1), token(3)}  # the buyer, and the admin who sends the vehicle
 
     def gone(chunk):
         return {"data": [{"status": "error", "details": {"error": "DeviceNotRegistered"}} for _ in chunk]}
 
     monkeypatch.setattr(services, "_post", gone)
     with django_capture_on_commit_callbacks(execute=True):
-        transition_order_status(order_id=order["id"], new_status=OrderStatusChoices.PICKED_UP, actor=world["hub"])
+        transition_order_status(order_id=order["id"], new_status=OrderStatusChoices.OUT_FOR_DELIVERY, actor=world["admin"])
     assert not PushDevice.objects.filter(token=token(1)).exists()
 
 
@@ -144,12 +144,12 @@ def test_sample_and_kyc_pushes(world, sent, django_capture_on_commit_callbacks):
             "/api/v1/samples/requests/", {"fabric_roll": str(world["roll"].id)}, format="json"
         )
     assert r.status_code == 201
-    assert _to(sent) == {token(2)}
+    assert _to(sent) == {token(3)}  # FabriLink sends samples, not the mill
 
     sent.clear()
     sample_id = r.json()["data"]["id"]
     with django_capture_on_commit_callbacks(execute=True):
-        _client(world["mill_user"]).post(
+        _client(world["admin"]).post(
             f"/api/v1/samples/requests/{sample_id}/status/", {"status": "ACCEPTED"}, format="json"
         )
     assert _to(sent) == {token(1)}

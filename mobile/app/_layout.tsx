@@ -97,7 +97,6 @@ export default function RootLayout() {
           <Stack.Screen name="(auth)" options={{ headerShown: false }} />
           <Stack.Screen name="buyer" options={{ headerShown: false }} />
           <Stack.Screen name="factory" options={{ headerShown: false }} />
-          <Stack.Screen name="hub" options={{ headerShown: false }} />
           <Stack.Screen name="admin" options={{ headerShown: false }} />
           <Stack.Screen name="roll/[id]" options={{ title: t("roll.title") }} />
           <Stack.Screen name="make/[id]" options={{ title: t("make.title") }} />

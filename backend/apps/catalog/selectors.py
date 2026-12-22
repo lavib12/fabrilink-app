@@ -26,7 +26,7 @@ def can_view_fabric_roll(roll: FabricRoll, user, user_company=None) -> bool:
     is_staff = bool(
         user
         and user.is_authenticated
-        and (user.is_staff or getattr(user, "role", None) in ("ADMIN", "HUB_STAFF"))
+        and (user.is_staff or getattr(user, "role", None) == "ADMIN")
     )
     if is_staff:
         return True

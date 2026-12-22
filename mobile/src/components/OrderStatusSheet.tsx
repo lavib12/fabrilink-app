@@ -12,7 +12,7 @@ import { spacing } from "@/theme";
 import { Button, Chip, Row, Sheet, Text, TextField } from "./ui";
 
 /**
- * Lets hub staff/admins move an order to any *valid* next status, or a buyer cancel.
+ * Lets admins move an order to any *valid* next status, or a buyer cancel.
  * `only` restricts the choices (e.g. ["CANCELLED"] for buyers).
  */
 export function OrderStatusSheet({
@@ -33,7 +33,7 @@ export function OrderStatusSheet({
   const options = allowedNextStatuses(order.status).filter((s) => !only || only.includes(s));
   const [selected, setSelected] = useState<OrderStatus | undefined>(initialStatus ?? options[0]);
   const [notes, setNotes] = useState("");
-  const [location, setLocation] = useState("Tejgaon Central Hub");
+  const [location, setLocation] = useState("");
 
   useEffect(() => {
     if (visible) {

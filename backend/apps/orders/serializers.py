@@ -2,7 +2,18 @@ from decimal import Decimal
 
 from rest_framework import serializers
 
-from .models import CartItem, Order, OrderItem, OrderStatusChoices, OrderTrackingEvent
+from apps.companies.models import CompanyTypeChoices
+from apps.companies.selectors import get_user_primary_company
+
+from .models import (
+    CartItem,
+    DeliveryByChoices,
+    Order,
+    OrderItem,
+    OrderStatusChoices,
+    OrderTrackingEvent,
+)
+from .services import can_seller_deliver, seller_next_status
 
 
 class CartItemSerializer(serializers.ModelSerializer):
@@ -68,6 +79,9 @@ class OrderStatusUpdateSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=OrderStatusChoices.choices)
     notes = serializers.CharField(required=False, allow_blank=True, default="")
     location = serializers.CharField(required=False, allow_blank=True, default="")
+    delivery_by = serializers.ChoiceField(
+        choices=DeliveryByChoices.choices, required=False, allow_blank=True, default=""
+    )
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -98,6 +112,13 @@ class OrderItemSerializer(serializers.ModelSerializer):
         user = getattr(request, "user", None)
         if getattr(user, "role", None) not in ("FACTORY", "ADMIN") and not getattr(user, "is_staff", False):
             data.pop("factory_payout_amount", None)
+        # Admins need to know where FabriLink's vehicle collects each line.
+        if getattr(user, "role", None) == "ADMIN" or getattr(user, "is_staff", False):
+            mill = instance.fabric_roll.factory
+            address = instance.fabric_roll.location_address or mill.addresses.first()
+            data["seller_name"] = mill.name
+            data["seller_phone"] = mill.contact_phone
+            data["seller_address"] = f"{address.street_address}, {address.district}" if address else ""
         return data
 
 
@@ -156,9 +177,30 @@ class OrderDetailSerializer(serializers.ModelSerializer):
             "payment_method",
             "payment_status",
             "delivery_notes",
+            "delivery_by",
             "cancellation_reason",
             "items",
             "tracking_events",
             "created_at",
             "updated_at",
         ]
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        user = getattr(self.context.get("request"), "user", None)
+        if user is None or not user.is_authenticated:
+            return data
+        if user.is_staff or user.role == "ADMIN":
+            data["buyer_phone"] = instance.buyer.contact_phone
+        elif user.role == "FACTORY":
+            company = get_user_primary_company(user.id)
+            if company and company.company_type == CompanyTypeChoices.FACTORY:
+                # `items` on this queryset holds only the seller's own lines; the rules
+                # need the whole order.
+                whole = Order.objects.get(id=instance.id)
+                data["seller_next_status"] = seller_next_status(whole, company)
+                data["can_seller_deliver"] = can_seller_deliver(whole)
+                # The seller calls the buyer only when they bring the fabric themselves.
+                if instance.delivery_by == DeliveryByChoices.SELLER:
+                    data["buyer_phone"] = instance.buyer.contact_phone
+        return data

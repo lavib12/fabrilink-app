@@ -27,6 +27,7 @@ import { formatBDT, formatNumber, toNumber } from "@/lib/format";
 import { isGatewayMethod, openOnlinePayment } from "@/lib/onlinePayment";
 import { estimateFees } from "@/lib/pricing";
 import { showPurchaseError } from "@/lib/purchaseErrors";
+import { isDeliveryAddress } from "@/lib/schemas";
 import { useAuth } from "@/store/auth";
 import { spacing, useTheme } from "@/theme";
 
@@ -48,7 +49,8 @@ export default function RollDetailScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [buyOpen, setBuyOpen] = useState(false);
   const [payment, setPayment] = useState<PaymentMethod>("BKASH");
-  const [notes, setNotes] = useState("");
+  const [address, setAddress] = useState("");
+  const [addressError, setAddressError] = useState<string>();
   const [sampleOpen, setSampleOpen] = useState(false);
 
   const isBuyerUser = user?.role === "BUYER";
@@ -114,12 +116,16 @@ export default function RollDetailScreen() {
   };
 
   const onBuyNow = async () => {
+    if (!isDeliveryAddress(address)) {
+      setAddressError(t("checkout.addressRequired"));
+      return;
+    }
     try {
       const item = await addToCart.mutateAsync({ rollId: data.id, yards });
       // Check out ONLY this item; anything else in the cart stays there.
       const order = await checkout.mutateAsync({
         payment_method: payment,
-        delivery_notes: notes.trim() || `Direct checkout: ${formatNumber(yards)} yd of ${data.roll_code}`,
+        delivery_notes: address.trim(),
         item_ids: [item.id],
       });
       setBuyOpen(false);
@@ -375,7 +381,18 @@ export default function RollDetailScreen() {
         <FeeBreakdown fees={estimate} estimate />
         <Text variant="label">{t("checkout.paymentMethod")}</Text>
         <PaymentMethodPicker value={payment} onChange={setPayment} />
-        <TextField label={t("checkout.deliveryNotes")} value={notes} onChangeText={setNotes} multiline />
+        <TextField
+          label={t("checkout.address")}
+          placeholder={t("checkout.addressPlaceholder")}
+          hint={t("checkout.addressHint")}
+          value={address}
+          onChangeText={(v) => {
+            setAddress(v);
+            setAddressError(undefined);
+          }}
+          error={addressError}
+          multiline
+        />
       </Sheet>
 
       {sampleOpen ? (

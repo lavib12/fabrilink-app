@@ -46,7 +46,7 @@ describe("routing", () => {
     expect(homeRouteFor(user("FACTORY", "APPROVED"))).toBe("/factory");
     expect(homeRouteFor(user("FACTORY", "PENDING"))).toBe("/pending-approval");
     expect(homeRouteFor(user("BUYER", "PENDING"))).toBe("/buyer"); // may browse before KYC
-    expect(homeRouteFor(user("HUB_STAFF"))).toBe("/hub");
+    expect(homeRouteFor(user("HUB_STAFF"))).toBe("/buyer"); // the hub is gone; old accounts can only browse
     expect(homeRouteFor(user("ADMIN"))).toBe("/admin");
   });
 
@@ -63,6 +63,7 @@ describe("computeFactoryKpis", () => {
   const order = (status: Order["status"], subtotals: string[], payouts?: string[]) =>
     ({
       status,
+      seller_next_status: status === "PAID_CREDIT_APPROVED" ? "CUTTING" : null,
       items: subtotals.map((s, i) => ({ subtotal: s, factory_payout_amount: payouts?.[i] })),
     }) as unknown as Order;
 
@@ -79,7 +80,7 @@ describe("computeFactoryKpis", () => {
     expect(k.activeRolls).toBe(2);
     expect(k.grossRevenue).toBe(1750);
     expect(k.netPayout).toBeCloseTo(781.6 + 370.3 + 250);
-    expect(k.awaitingPickup).toBe(1);
+    expect(k.toDo).toBe(1);
     expect(k.completedOrders).toBe(1);
   });
 });

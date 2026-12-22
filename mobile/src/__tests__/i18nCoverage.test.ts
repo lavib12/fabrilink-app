@@ -68,6 +68,11 @@ describe("translation coverage", () => {
         "bkash_number", "nagad_number", "bank_account_name", "bank_account_number", "bank_name", "bank_branch",
         "bank_routing_number", "bank_swift_code", "bank_iban", "bank_address", "bank_currencies", "intermediary_bank", "instructions",
       ],
+      "delivery.by": ["SELLER", "FABRILINK"],
+      "delivery.choice": ["SELLER", "FABRILINK"],
+      ...Object.fromEntries(
+        ["CUTTING", "PACKED", "OUT_FOR_DELIVERY", "DELIVERED"].map((k) => [`sellerStep.${k}`, ["action", "body"]])
+      ),
       "requests.status": ["OPEN", "FULFILLED", "CLOSED"],
       "samples.status": ["REQUESTED", "ACCEPTED", "SHIPPED", "DELIVERED", "DECLINED", "CANCELLED"],
       "samples.size": ["A4", "HALF_YARD", "ONE_YARD"],

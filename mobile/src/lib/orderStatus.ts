@@ -2,7 +2,8 @@ import type { OrderStatus } from "@/api/types";
 
 /**
  * Order lifecycle — mirrors `is_valid_transition` in backend/apps/orders/services.py.
- * Forward-only pipeline; the hub may skip steps but never go back.
+ * Forward-only pipeline: the seller cuts and packs, then the seller or FabriLink's
+ * vehicle delivers. Retired steps stay here so older orders keep their place.
  */
 export const FULFILMENT_PIPELINE: OrderStatus[] = [
   "PAID_CREDIT_APPROVED",
@@ -16,6 +17,9 @@ export const FULFILMENT_PIPELINE: OrderStatus[] = [
   "DELIVERED",
   "COMPLETED",
 ];
+
+/** Steps from when fabric went through a cutting hub; no order moves into them now. */
+const RETIRED: ReadonlySet<OrderStatus> = new Set<OrderStatus>(["PICKUP_SCHEDULED", "PICKED_UP", "AT_HUB", "CUT_DONE"]);
 
 export const CANCELLABLE: ReadonlySet<OrderStatus> = new Set<OrderStatus>([
   "REQUESTED", // awaiting payment
@@ -32,7 +36,7 @@ const EXCEPTION_TRANSITIONS: Partial<Record<OrderStatus, OrderStatus[]>> = {
 };
 
 export function isValidTransition(from: OrderStatus, to: OrderStatus): boolean {
-  if (from === to) return false;
+  if (from === to || RETIRED.has(to)) return false;
   if (to === "CANCELLED") return CANCELLABLE.has(from);
   if (EXCEPTION_TRANSITIONS[from]?.includes(to)) return true;
   const a = FULFILMENT_PIPELINE.indexOf(from);
@@ -43,11 +47,11 @@ export function isValidTransition(from: OrderStatus, to: OrderStatus): boolean {
 /** The single "happy path" next step, used for the primary action button. */
 export function nextPipelineStatus(from: OrderStatus): OrderStatus | null {
   const i = FULFILMENT_PIPELINE.indexOf(from);
-  if (i === -1 || i === FULFILMENT_PIPELINE.length - 1) return null;
-  return FULFILMENT_PIPELINE[i + 1] ?? null;
+  if (i === -1) return null;
+  return FULFILMENT_PIPELINE.slice(i + 1).find((s) => !RETIRED.has(s)) ?? null;
 }
 
-/** Every status the hub/admin can move to from here, in display order. */
+/** Every status an admin can move to from here, in display order. */
 export function allowedNextStatuses(from: OrderStatus): OrderStatus[] {
   const all: OrderStatus[] = [...FULFILMENT_PIPELINE, "CANCELLED", "DISPUTED", "REFUNDED"];
   return all.filter((to) => isValidTransition(from, to));

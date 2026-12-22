@@ -1,9 +1,10 @@
 import { apiClient } from "../client";
-import type { Cart, CartItem, CreditSummary, Order, OrderStatus, PaymentMethod } from "../types";
+import type { Cart, CartItem, CreditSummary, DeliveryBy, Order, OrderStatus, PaymentMethod } from "../types";
 
 export interface CheckoutInput {
   payment_method: PaymentMethod;
-  delivery_notes?: string;
+  /** The delivery address, plus anything the driver should know. */
+  delivery_notes: string;
   /** Check out only these cart items (e.g. "Buy now"); omit for the whole cart. */
   item_ids?: string[];
 }
@@ -43,9 +44,10 @@ export const ordersApi = {
     id: string,
     status: OrderStatus,
     notes?: string,
-    location?: string
+    location?: string,
+    deliveryBy?: DeliveryBy
   ): Promise<Order> {
-    const res = await apiClient.patch(`/orders/${id}/status/`, { status, notes, location });
+    const res = await apiClient.patch(`/orders/${id}/status/`, { status, notes, location, delivery_by: deliveryBy });
     return res.data.data;
   },
 };

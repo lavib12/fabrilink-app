@@ -66,6 +66,11 @@ class OrderStatusChoices(models.TextChoices):
     REFUNDED = "REFUNDED", "Refunded"
 
 
+class DeliveryByChoices(models.TextChoices):
+    SELLER = "SELLER", "The seller delivers it"
+    FABRILINK = "FABRILINK", "FabriLink's vehicle collects and delivers it"
+
+
 class Order(UUIDModel, TimeStampedModel):
     """B2B fabric roll purchase order."""
 
@@ -97,6 +102,8 @@ class Order(UUIDModel, TimeStampedModel):
         related_name="order_deliveries",
     )
     delivery_notes = models.TextField(blank=True)
+    # Chosen when the seller packs the order; blank until then.
+    delivery_by = models.CharField(max_length=20, choices=DeliveryByChoices.choices, blank=True)
     cancellation_reason = models.TextField(blank=True)
 
     class Meta:

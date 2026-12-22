@@ -43,9 +43,8 @@ The database comes pre-seeded with test accounts for each role. You can log in i
 | **Django Admin** | [http://localhost:8000/admin/](http://localhost:8000/admin/) | `admin@fabrilink.com.bd` | `Admin12345!` | Low-level database management, raw models, ledger inspect |
 | **Garment Mill (Factory)** | [http://localhost:5173/factory/dashboard](http://localhost:5173/factory/dashboard) | `sales@squarefashions.com` | `Factory12345!` | View surplus fabric listings, pickup schedules, payouts statement |
 | **Boutique Buyer** | [http://localhost:5173/catalog](http://localhost:5173/catalog) | `buyer@dhakatrendz.com` | `Buyer12345!` | Browse rolls, request roll breakdown cuts, cart, order tracking |
-| **Cutting Hub Operator** | [http://localhost:5173/hub/queue](http://localhost:5173/hub/queue) | `hub@fabrilink.com.bd` | `Hub12345!` | Inspect received rolls, scan barcodes, complete precision cuts |
 
-> Run `python backend/manage.py seed_demo` once after pulling to create the hub account and activate the demo buyers' credit lines.
+> Run `python backend/manage.py seed_demo` once after pulling to activate the demo buyers' credit lines.
 
 ## 📱 Mobile app (iOS & Android)
 
@@ -182,7 +181,6 @@ docker compose down
 | `/admin/companies` | Company Directory | Verified mills and boutiques |
 | `/buyer/orders` | Boutique Orders | Live order tracking timeline, cuts breakdown, download receipts |
 | `/factory/dashboard` | Factory Dashboard | Surplus roll inventory, pickup status, earnings & payout ledger |
-| `/hub/queue` | Cutting Hub Queue | Hub receiving workflow, cutting tasks, waste tracking |
 | `/admin/kyc` | Admin Verification | Review pending factory & boutique trade licenses |
 
 ### Backend (`http://localhost:8000`)
@@ -234,12 +232,14 @@ flowchart LR
     A["Factory lists Surplus Roll"] --> B["Boutique filters & requests Breakdown"]
     B --> C["Platform locks Hold & Quotes"]
     C --> D["Payment / Credit Authorized"]
-    D --> E["Pickup from Factory Mill"]
-    E --> F["Hub Inspection & Precision Cut"]
-    F --> G["Barcode Tagged & Packed"]
-    G --> H["Courier Delivery to Boutique"]
+    D --> E["Seller cuts the exact yards"]
+    E --> F["Seller packs & picks who delivers"]
+    F --> G["Seller or FabriLink vehicle"]
+    G --> H["Delivered to Boutique"]
     H --> I["Settlement & Factory Payout"]
 ```
+
+> There is no cutting hub: the seller cuts and packs. Cash-on-delivery orders and orders from more than one seller always go with FabriLink's vehicle. FabriLink (admin) keeps and sends the samples. The website under `frontend/` still shows the older hub screens; the mobile app is the current version.
 
 ### 1. Precision Roll Breakdown Invariant
 When a boutique requests a partial cut ($y_{req}$) from a factory roll of total length ($y_{total}$):
@@ -279,14 +279,13 @@ fabrilink/
 │   │   ├── catalog/                # FabricCategory, FabricType, FabricRoll, Images
 │   │   ├── inventory/              # StockReservation, StockLedger (append-only)
 │   │   ├── orders/                 # Cart, Order, OrderItem, Tracking, breakdown logic
-│   │   ├── hub/                    # Hub receiving, cutting jobs, barcode labels
 │   │   ├── shipping/               # Factory pickup schedules, couriers (Steadfast/RedX)
 │   │   ├── payments/               # bKash, Nagad, SSLCommerz, B2B credit, payouts
 │   │   ├── matching/               # Algorithmic buyer request ↔ roll cross-matcher
 │   │   ├── samples/                # Swatch / test-cut sample requests
 │   │   ├── promotions/             # Discount codes and volume campaigns
 │   │   ├── notifications/          # In-app, SMS, and email alerts
-│   │   └── reports/                # Admin sales, turnover, and hub waste analytics
+│   │   └── reports/                # Admin sales, turnover, and waste analytics
 │   ├── common/                     # Permissions, pagination, custom exceptions
 │   ├── requirements/               # base.txt, development.txt, production.txt
 │   ├── schema.json, schema.yaml    # OpenAPI 3.0 specification
@@ -301,8 +300,7 @@ fabrilink/
 │   │   │   ├── catalog/            # CatalogBrowsePage, FabricDetailPage (calculator)
 │   │   │   ├── buyer-dashboard/    # BuyerOrdersPage (tracking timeline & receipts)
 │   │   │   ├── factory-dashboard/  # FactoryDashboardPage
-│   │   │   ├── hub/                # HubQueuePage
-│   │   │   └── admin/              # AdminKYCPage
+│   │   │   │   └── admin/              # AdminKYCPage
 │   │   ├── components/shared/      # Navbar, Footer
 │   │   ├── i18n/                   # locales/bn.json, locales/en.json, index.ts
 │   │   ├── lib/utils.ts            # formatBDT, cn helper

@@ -13,8 +13,9 @@ from common.exceptions import (
 
 from .models import OPEN_SAMPLE_STATUSES, SampleRequest, SampleStatus
 
-# Who may move a request from one status to the next.
-FACTORY_TRANSITIONS = {
+# Who may move a request from one status to the next. FabriLink keeps the samples and
+# sends them out, so the mill has no part in it.
+ADMIN_TRANSITIONS = {
     SampleStatus.REQUESTED: {SampleStatus.ACCEPTED, SampleStatus.DECLINED},
     SampleStatus.ACCEPTED: {SampleStatus.SHIPPED, SampleStatus.DECLINED},
     SampleStatus.SHIPPED: {SampleStatus.DELIVERED},
@@ -38,8 +39,6 @@ def requests_visible_to(user, company: Company | None):
         return qs.none()
     if company.company_type == CompanyTypeChoices.BUYER:
         return qs.filter(buyer=company)
-    if company.company_type == CompanyTypeChoices.FACTORY:
-        return qs.filter(factory=company)
     return qs.none()
 
 
@@ -59,7 +58,7 @@ def create_sample_request(
     if roll is None or not can_view_fabric_roll(roll, user, buyer):
         raise NotFoundError("The specified fabric roll was not found.")
     if not roll.is_sample_available:
-        raise ValidationError("The mill doesn't offer samples for this roll.")
+        raise ValidationError("Samples aren't available for this roll.")
 
     if SampleRequest.objects.filter(
         buyer=buyer, fabric_roll=roll, status__in=OPEN_SAMPLE_STATUSES
@@ -88,9 +87,7 @@ def update_sample_status(*, user, company: Company | None, sample: SampleRequest
     target = SampleStatus(status)
 
     if _is_admin(user):
-        allowed = FACTORY_TRANSITIONS.get(current, set()) | BUYER_TRANSITIONS.get(current, set())
-    elif company is not None and company.id == sample.factory_id:
-        allowed = FACTORY_TRANSITIONS.get(current, set())
+        allowed = ADMIN_TRANSITIONS.get(current, set()) | BUYER_TRANSITIONS.get(current, set())
     elif company is not None and company.id == sample.buyer_id:
         allowed = BUYER_TRANSITIONS.get(current, set())
     else:

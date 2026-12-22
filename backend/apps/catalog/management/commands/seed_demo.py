@@ -34,18 +34,6 @@ class Command(BaseCommand):
         admin_user.set_password("Admin12345!")
         admin_user.save()
 
-        # Cutting-hub operator for the hub queue and barcode scanning screens.
-        hub_user, _ = User.objects.get_or_create(
-            email="hub@fabrilink.com.bd",
-            defaults={
-                "phone": "+8801700000002",
-                "role": RoleChoices.HUB_STAFF,
-                "is_verified": True,
-            },
-        )
-        hub_user.set_password("Hub12345!")
-        hub_user.save()
-
         # 2. Create Garment Factories (Sellers)
         mills = [
             {

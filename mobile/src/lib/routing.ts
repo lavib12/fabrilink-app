@@ -13,8 +13,6 @@ export function homeRouteFor(user: User | null): string {
   switch (user.role) {
     case "FACTORY":
       return needsKyc(user) ? "/pending-approval" : "/factory";
-    case "HUB_STAFF":
-      return "/hub";
     case "ADMIN":
       return "/admin";
     case "BUYER":

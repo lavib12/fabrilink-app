@@ -15,6 +15,7 @@ import { formatBDT, formatNumber, toNumber } from "@/lib/format";
 import { isGatewayMethod, openOnlinePayment } from "@/lib/onlinePayment";
 import { showPurchaseError } from "@/lib/purchaseErrors";
 import { needsKyc } from "@/lib/routing";
+import { isDeliveryAddress } from "@/lib/schemas";
 import { useAuth } from "@/store/auth";
 import { MIN_TOUCH, spacing, useTheme } from "@/theme";
 
@@ -27,7 +28,8 @@ export default function CartScreen() {
   const checkout = useCheckout();
   const gatewayLive = useGatewayLive();
   const [payment, setPayment] = useState<PaymentMethod>("BKASH");
-  const [notes, setNotes] = useState("");
+  const [address, setAddress] = useState("");
+  const [addressError, setAddressError] = useState<string>();
   const [editing, setEditing] = useState<CartItem | null>(null);
 
   if (cart.isPending) return <ListSkeleton rows={3} />;
@@ -60,10 +62,14 @@ export default function CartScreen() {
       router.push("/pending-approval");
       return;
     }
+    if (!isDeliveryAddress(address)) {
+      setAddressError(t("checkout.addressRequired"));
+      return;
+    }
     try {
       const order = await checkout.mutateAsync({
         payment_method: payment,
-        delivery_notes: notes.trim() || undefined,
+        delivery_notes: address.trim(),
       });
       router.push({ pathname: "/order/[id]", params: { id: order.id } });
       if (isGatewayMethod(order.payment_method, gatewayLive)) void openOnlinePayment(order.id, t);
@@ -133,7 +139,18 @@ export default function CartScreen() {
         <Card style={{ gap: spacing.md }}>
           <Text variant="subheading">{t("checkout.paymentMethod")}</Text>
           <PaymentMethodPicker value={payment} onChange={setPayment} />
-          <TextField label={t("checkout.deliveryNotes")} value={notes} onChangeText={setNotes} multiline />
+          <TextField
+            label={t("checkout.address")}
+            placeholder={t("checkout.addressPlaceholder")}
+            hint={t("checkout.addressHint")}
+            value={address}
+            onChangeText={(v) => {
+              setAddress(v);
+              setAddressError(undefined);
+            }}
+            error={addressError}
+            multiline
+          />
         </Card>
 
         <Button

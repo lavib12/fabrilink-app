@@ -7,7 +7,6 @@ from apps.users.models import User
 
 ADMIN_EMAIL = "admin@fabrilink.com.bd"
 DEMO_EMAILS = [
-    "hub@fabrilink.com.bd",
     "sales@squarefashions.com",
     "surplus@hameemgroup.com",
     "fabrics@beximcofilaments.com",

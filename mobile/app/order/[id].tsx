@@ -1,12 +1,13 @@
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Linking, RefreshControl, ScrollView, View } from "react-native";
 
 import { MANUAL_PAYMENT_METHODS, type OrderStatus, type PaymentMethod } from "@/api/types";
 import { FeeBreakdown } from "@/components/FeeBreakdown";
 import { OrderStatusSheet } from "@/components/OrderStatusSheet";
 import { PaymentPanel } from "@/components/PaymentPanel";
+import { SellerStepCard } from "@/components/SellerStepCard";
 import { OrderTimeline, StatusBadge } from "@/components/orders";
 import { Button, Card, Divider, ErrorState, KeyValue, LoadingState, Row, Text } from "@/components/ui";
 import { useOrder } from "@/hooks/queries";
@@ -29,7 +30,7 @@ export default function OrderDetailScreen() {
   if (order.isError || !order.data) return <ErrorState error={order.error} onRetry={() => void order.refetch()} />;
 
   const o = order.data;
-  const isOps = user?.role === "HUB_STAFF" || user?.role === "ADMIN";
+  const isOps = user?.role === "ADMIN";
   const isBuyer = user?.role === "BUYER";
   const next = nextPipelineStatus(o.status);
   const itemsTotal = o.items.reduce((s, i) => s + toNumber(i.subtotal), 0);
@@ -66,7 +67,6 @@ export default function OrderDetailScreen() {
           <Text muted>
             {t("orders.paymentMethod")}: {t(`payment.${o.payment_method}`, { defaultValue: o.payment_method })}
           </Text>
-          {o.delivery_notes ? <Text>{o.delivery_notes}</Text> : null}
           {o.cancellation_reason ? (
             <Text color={colors.danger}>
               {t("orders.cancelReason")}: {o.cancellation_reason}
@@ -90,6 +90,18 @@ export default function OrderDetailScreen() {
           </Card>
         ) : null}
 
+        {o.seller_next_status ? <SellerStepCard order={o} /> : null}
+
+        {o.delivery_notes || o.delivery_by ? (
+          <Card style={{ gap: spacing.sm }}>
+            <Text variant="subheading">{t("delivery.title")}</Text>
+            {o.delivery_notes ? <Text>{o.delivery_notes}</Text> : null}
+            {/* The buyer isn't told who brings it: that could reveal the seller. */}
+            {o.delivery_by && !isBuyer ? <Text muted>{t(`delivery.by.${o.delivery_by}`)}</Text> : null}
+            {o.buyer_phone ? <CallButton label={t("delivery.callBuyer")} phone={o.buyer_phone} /> : null}
+          </Card>
+        ) : null}
+
         <Card style={{ gap: spacing.sm }}>
           <Text variant="subheading">{t("orders.items")}</Text>
           {o.items.map((item, i) => (
@@ -105,6 +117,15 @@ export default function OrderDetailScreen() {
                 </Text>
                 <Text variant="label">{formatBDT(item.subtotal, 2)}</Text>
               </Row>
+              {item.seller_name ? (
+                <View style={{ gap: 2, marginTop: spacing.xs }}>
+                  <Text variant="caption" muted>
+                    {t("delivery.collectFrom")}
+                  </Text>
+                  <Text>{[item.seller_name, item.seller_address].filter(Boolean).join(", ")}</Text>
+                  {item.seller_phone ? <CallButton label={t("delivery.callSeller")} phone={item.seller_phone} /> : null}
+                </View>
+              ) : null}
             </View>
           ))}
         </Card>
@@ -157,5 +178,16 @@ export default function OrderDetailScreen() {
         />
       ) : null}
     </>
+  );
+}
+
+function CallButton({ label, phone }: { label: string; phone: string }) {
+  return (
+    <Button
+      title={`${label}: ${phone}`}
+      variant="ghost"
+      small
+      onPress={() => void Linking.openURL(`tel:${phone}`)}
+    />
   );
 }

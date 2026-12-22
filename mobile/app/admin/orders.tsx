@@ -7,7 +7,6 @@ export default function AdminOrdersScreen() {
       filters={[
         "ALL",
         "PAID_CREDIT_APPROVED",
-        "AT_HUB",
         "CUTTING",
         "PACKED",
         "OUT_FOR_DELIVERY",

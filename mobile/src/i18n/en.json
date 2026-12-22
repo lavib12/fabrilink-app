@@ -38,8 +38,6 @@
     "dashboard": "Dashboard",
     "stock": "My stock",
     "newListing": "List",
-    "queue": "Queue",
-    "scan": "Scan",
     "kyc": "KYC",
     "allOrders": "Orders",
     "payments": "Payments"
@@ -47,7 +45,7 @@
   "roles": {
     "BUYER": "Boutique / brand (buyer)",
     "FACTORY": "Garment factory (seller)",
-    "HUB_STAFF": "Hub staff",
+    "HUB_STAFF": "Former hub staff",
     "ADMIN": "Administrator"
   },
   "verification": {
@@ -176,19 +174,19 @@
     "viewCart": "View cart",
     "requestSample": "Request a sample",
     "sampleTitle": "Request a sample",
-    "sampleIntro": "The mill posts you a piece of this roll so you can check the colour, feel and weight before you order.",
-    "samplePrice": "Mill's sample price: {{price}}",
+    "sampleIntro": "FabriLink sends you a piece of this fabric so you can check the colour, feel and weight before you order.",
+    "samplePrice": "Sample price: {{price}}",
     "swatchSize": "Sample size",
-    "sampleNotes": "Notes for the mill (optional)",
+    "sampleNotes": "Notes for FabriLink (optional)",
     "sampleNotesPlaceholder": "e.g. Need it by Thursday",
     "sampleAddress": "Delivery address (optional)",
     "sampleAddressHint": "Leave empty to use your company address.",
     "sendSampleRequest": "Send sample request",
-    "sampleSent": "Sample requested. The mill will confirm it.",
+    "sampleSent": "Sample requested. FabriLink will confirm it.",
     "sampleOpen": "Sample {{status}}",
     "viewSamples": "View",
     "soldByFabrilink": "Sold by FabriLink",
-    "soldByFabrilinkNote": "From a verified mill. FabriLink checks the fabric and handles your order and delivery."
+    "soldByFabrilinkNote": "From a verified mill, which cuts your yards. FabriLink handles your payment and order."
   },
   "breakdown": {
     "yards": "Yards",
@@ -209,7 +207,7 @@
     "fabric": "Fabric",
     "commission": "Commission",
     "cutting": "Precision cutting",
-    "delivery": "Courier delivery",
+    "delivery": "Delivery",
     "vat": "VAT (15% on fees)",
     "total": "Total",
     "estimatedTotal": "Estimated total",
@@ -233,9 +231,12 @@
   },
   "checkout": {
     "paymentMethod": "Payment method",
-    "deliveryNotes": "Delivery notes (optional)",
     "placeOrder": "Place order for {{total}}",
-    "checkout": "Checkout"
+    "checkout": "Checkout",
+    "address": "Delivery address",
+    "addressPlaceholder": "House, road, area, district",
+    "addressHint": "Your fabric is delivered here.",
+    "addressRequired": "Enter the full delivery address."
   },
   "cart": {
     "emptyTitle": "Your cart is empty",
@@ -255,7 +256,7 @@
     "PAID_CREDIT_APPROVED": "Paid",
     "PICKUP_SCHEDULED": "Pickup scheduled",
     "PICKED_UP": "Picked up",
-    "AT_HUB": "At hub",
+    "AT_HUB": "Received",
     "CUTTING": "Cutting",
     "CUT_DONE": "Cut done",
     "PACKED": "Packed",
@@ -314,7 +315,6 @@
     "welcome": "Welcome back",
     "yardsListed": "Yards listed",
     "rollsCount": "{{count}} active roll(s)",
-    "awaitingPickup": "Awaiting pickup",
     "orders": "orders",
     "grossRevenue": "Gross sales",
     "excludesCancelled": "Excludes cancelled",
@@ -326,17 +326,14 @@
     "requestsTeaser_one": "{{count}} buyer is looking for fabric",
     "requestsTeaser_other": "{{count}} buyers are looking for fabric",
     "requestsTeaserBody": "See what they need and build a custom profile.",
-    "pickupsTitle": "Awaiting pickup",
-    "pickupsIntro": "Label these rolls and stage them at your loading bay for the hub van.",
-    "noPickups": "Nothing to collect. New orders for your rolls appear here.",
     "payoutsTitle": "Payouts",
     "commission": "FabriLink commission",
-    "payoutsNote": "Paid to your bank account after the hub cuts and hands over each order. Excludes cancelled and refunded orders.",
+    "payoutsNote": "Paid to your bank account after each order is delivered. Excludes cancelled and refunded orders.",
     "allOrders": "All orders",
     "myStorefront": "My storefront",
-    "samplesTeaser_one": "{{count}} sample request waiting",
-    "samplesTeaser_other": "{{count}} sample requests waiting",
-    "samplesTeaserBody": "Accept it and post a swatch to the buyer."
+    "toDoTitle": "Orders to prepare",
+    "toDoIntro": "Cut the exact yards, pack them, then deliver or hand them to our vehicle.",
+    "toDoEmpty": "Nothing to do now. New paid orders appear here."
   },
   "stock": {
     "ALL": "All",
@@ -429,27 +426,6 @@
     "orLink": "Or paste a photo link",
     "photoLimit": "You can add up to 6 photos.",
     "photoCount": "{{count}} photo(s)"
-  },
-  "hub": {
-    "lanes": {
-      "incoming": "Incoming",
-      "atHub": "At hub",
-      "cutting": "Cutting",
-      "packed": "Packed",
-      "dispatched": "Dispatched",
-      "all": "All"
-    },
-    "emptyLane": "Nothing in this lane"
-  },
-  "scan": {
-    "permissionTitle": "Camera access needed",
-    "permissionBody": "Allow camera access to scan order barcodes and QR labels.",
-    "allowCamera": "Allow camera",
-    "hint": "Point the camera at an order label.",
-    "manual": "Or type the order number",
-    "open": "Open order",
-    "notFoundTitle": "Order not found",
-    "notFoundBody": "No order matches “{{code}}”."
   },
   "admin": {
     "registered": "Registered",
@@ -559,11 +535,8 @@
     },
     "emptyBuyerTitle": "No sample requests yet",
     "emptyBuyerBody": "Open any fabric roll and tap “Request a sample”.",
-    "emptyFactoryTitle": "No sample requests",
-    "emptyFactoryBody": "When a buyer asks for a sample of your fabric, it shows up here.",
     "deliverTo": "Deliver to",
     "buyerNotes": "Buyer notes",
-    "millNote": "Mill note",
     "accept": "Accept",
     "decline": "Decline",
     "markShipped": "Mark as shipped",
@@ -578,7 +551,10 @@
     "browse": "Browse fabric",
     "buyerLabel": "Buyer",
     "millLabel": "Mill",
-    "priceLabel": "Mill's sample price"
+    "priceLabel": "Sample price",
+    "fabrilinkNote": "Note from FabriLink",
+    "emptyAdminTitle": "No sample requests",
+    "emptyAdminBody": "When a buyer asks for a sample, it shows up here for you to send."
   },
   "pay": {
     "copyLabel": "Copy {{label}}",
@@ -654,7 +630,7 @@
     "step1": "1. Send the money here",
     "notSetUp": "FabriLink hasn't added its {{method}} account yet. Please cancel and choose another payment method, or contact support.",
     "admin": {
-      "intro": "Check each payment against the bKash / Nagad / bank statement before verifying. Verified orders go to the mill and hub.",
+      "intro": "Check each payment against the bKash / Nagad / bank statement before verifying. Verified orders go to the seller to cut.",
       "verifyTitle": "Verify this payment?",
       "verifyBody": "Confirm that {{amount}} with reference {{ref}} has arrived in the account.",
       "verify": "Verify",
@@ -673,7 +649,7 @@
       "hint": "Buyer paid but can't submit in the app (older version, or sent the TrxID by phone)? Record it here after checking your statement.",
       "button": "Record payment received",
       "title": "Record payment for {{order}}",
-      "body": "Only confirm after you've seen {{amount}} arrive by {{method}}. The order goes to the mill and hub straight away.",
+      "body": "Only confirm after you've seen {{amount}} arrive by {{method}}. The order goes to the seller straight away.",
       "trx": "Transaction ID / bank reference",
       "note": "Note (optional)",
       "notePlaceholder": "e.g. Buyer sent TrxID by phone",
@@ -771,11 +747,11 @@
     },
     "PICKED_UP": {
       "title": "Collected from the mill",
-      "body": "Your fabric is on its way to our cutting hub."
+      "body": "Your fabric has been collected from the mill."
     },
     "AT_HUB": {
-      "title": "Arrived at the cutting hub",
-      "body": "Your fabric has reached our hub in Tejgaon."
+      "title": "Received by FabriLink",
+      "body": "FabriLink has received your fabric."
     },
     "CUTTING": {
       "title": "Being cut",
@@ -791,7 +767,7 @@
     },
     "OUT_FOR_DELIVERY": {
       "title": "On the way to you",
-      "body": "The courier has your parcel and is bringing it to you."
+      "body": "Your parcel has left and is on its way."
     },
     "DELIVERED": {
       "title": "Delivered",
@@ -803,7 +779,7 @@
     },
     "CANCELLED": {
       "title": "Order cancelled",
-      "body": "This order was cancelled and the fabric went back to the mill."
+      "body": "This order was cancelled and the yards are back in stock."
     },
     "DISPUTED": {
       "title": "Problem reported",
@@ -927,6 +903,43 @@
         "desc": "One curtain panel for a window or door.",
         "fabrics": "Jacquard, damask, linen, canvas, polyester"
       }
+    }
+  },
+  "delivery": {
+    "title": "Delivery",
+    "who": "Who delivers it?",
+    "choice": {
+      "FABRILINK": "FabriLink vehicle",
+      "SELLER": "I will deliver it"
+    },
+    "by": {
+      "FABRILINK": "FabriLink's vehicle collects and delivers it.",
+      "SELLER": "The seller delivers it."
+    },
+    "codNote": "Cash on delivery: FabriLink's vehicle collects the fabric and takes the payment.",
+    "sharedNote": "This order has fabric from more than one seller, so FabriLink's vehicle delivers it.",
+    "callBuyer": "Call buyer",
+    "callSeller": "Call seller",
+    "collectFrom": "Collect from"
+  },
+  "sellerStep": {
+    "title": "Your next step",
+    "confirm": "Update {{order}}? This can't be undone.",
+    "CUTTING": {
+      "action": "Start cutting",
+      "body": "The order is confirmed. Cut the exact yards shown below."
+    },
+    "PACKED": {
+      "action": "Cut and packed",
+      "body": "Tap this when the fabric is cut and packed."
+    },
+    "OUT_FOR_DELIVERY": {
+      "action": "Send it out",
+      "body": "Tap this when the parcel leaves for the buyer's address."
+    },
+    "DELIVERED": {
+      "action": "Delivered",
+      "body": "Tap this after the buyer has received the fabric."
     }
   }
 }

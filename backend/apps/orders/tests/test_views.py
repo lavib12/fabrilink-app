@@ -43,13 +43,6 @@ def admin_user(db):
 
 
 @pytest.fixture
-def hub_user(db):
-    return User.objects.create_user(
-        email="hub2@test.com", phone="+8801700999006", role=RoleChoices.HUB_STAFF
-    )
-
-
-@pytest.fixture
 def sample_order(db, mill_company, buyer_company):
     category = FabricCategory.objects.create(name="Knit", slug="knit-order")
     ftype = FabricType.objects.create(category=category, name="Single Jersey", slug="jersey-order")
@@ -81,14 +74,14 @@ def test_admin_can_view_all_orders(api_client, admin_user, sample_order):
     assert len(response.json()["data"]) >= 1
 
 
-def test_hub_can_update_order_status(api_client, hub_user, sample_order):
-    api_client.force_authenticate(user=hub_user)
+def test_admin_can_update_order_status(api_client, admin_user, sample_order):
+    api_client.force_authenticate(user=admin_user)
     response = api_client.patch(
         f"/api/v1/orders/{sample_order.id}/status/",
         {
             "status": OrderStatusChoices.CUTTING,
             "notes": "Cutter table #2 started.",
-            "location": "Tejgaon Hub",
+            "location": "Gazipur",
         },
         format="json",
     )

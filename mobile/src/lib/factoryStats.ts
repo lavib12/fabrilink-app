@@ -3,13 +3,13 @@ import type { FabricRollListItem, Order, OrderItem } from "@/api/types";
 import { toNumber } from "./format";
 
 const EXCLUDED_FROM_REVENUE = new Set(["CANCELLED", "REFUNDED"]);
-const AWAITING_PICKUP = new Set(["PAID_CREDIT_APPROVED", "PICKUP_SCHEDULED"]);
 const LISTED = new Set(["ACTIVE", "RESERVED_PARTIAL"]);
 
 export interface FactoryKpis {
   yardsListed: number;
   activeRolls: number;
-  awaitingPickup: number;
+  /** Orders waiting for this seller to cut, pack or deliver. */
+  toDo: number;
   grossRevenue: number;
   netPayout: number;
   completedOrders: number;
@@ -35,7 +35,7 @@ export function computeFactoryKpis(rolls: FabricRollListItem[], orders: Order[])
   return {
     yardsListed: listed.reduce((s, r) => s + toNumber(r.available_yards), 0),
     activeRolls: listed.length,
-    awaitingPickup: orders.filter((o) => AWAITING_PICKUP.has(o.status)).length,
+    toDo: orders.filter((o) => o.seller_next_status).length,
     grossRevenue: sum((i) => toNumber(i.subtotal)),
     netPayout: sum(itemPayout),
     completedOrders: orders.filter((o) => o.status === "DELIVERED" || o.status === "COMPLETED").length,

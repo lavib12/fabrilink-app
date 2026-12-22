@@ -24,7 +24,7 @@ const FILTERS: (SampleStatus | undefined)[] = [undefined, "REQUESTED", "ACCEPTED
 
 type Action = { status: SampleStatus; label: string; variant?: "secondary" | "danger"; askNote?: string };
 
-/** Buyers see the samples they asked for; mills see requests for their rolls; admins see all. */
+/** Buyers see the samples they asked for; FabriLink (admin) keeps the samples and sends them. */
 export default function SampleRequestsScreen() {
   const { t } = useTranslation();
   const user = useAuth((s) => s.user);
@@ -35,10 +35,10 @@ export default function SampleRequestsScreen() {
 
   if (!user) return <Redirect href="/login" />;
   const isBuyer = user.role === "BUYER";
-  const isMill = user.role === "FACTORY" || user.role === "ADMIN";
+  const isAdmin = user.role === "ADMIN";
 
   const actionsFor = (s: SampleRequest): Action[] => {
-    if (isMill && !isBuyer) {
+    if (isAdmin) {
       if (s.status === "REQUESTED")
         return [
           { status: "ACCEPTED", label: t("samples.accept") },
@@ -99,8 +99,8 @@ export default function SampleRequestsScreen() {
           ) : (
             <EmptyState
               icon="cube-outline"
-              title={isBuyer ? t("samples.emptyBuyerTitle") : t("samples.emptyFactoryTitle")}
-              message={isBuyer ? t("samples.emptyBuyerBody") : t("samples.emptyFactoryBody")}
+              title={isBuyer ? t("samples.emptyBuyerTitle") : t("samples.emptyAdminTitle")}
+              message={isBuyer ? t("samples.emptyBuyerBody") : t("samples.emptyAdminBody")}
               actionLabel={isBuyer ? t("samples.browse") : undefined}
               onAction={isBuyer ? () => router.navigate("/buyer/catalog") : undefined}
             />
@@ -189,7 +189,7 @@ function SampleCard({
       {sample.factory_note ? (
         <View>
           <Text variant="caption" muted>
-            {t("samples.millNote")}
+            {t("samples.fabrilinkNote")}
           </Text>
           <Text>{sample.factory_note}</Text>
         </View>

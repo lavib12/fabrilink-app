@@ -88,3 +88,6 @@ export const rollSchema = z
     }
   });
 export type RollFormValues = z.infer<typeof rollSchema>;
+
+/** Without a hub, whoever delivers goes straight to this address, so an order needs one. */
+export const isDeliveryAddress = (raw: string) => raw.trim().length >= 10;

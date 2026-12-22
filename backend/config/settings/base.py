@@ -48,7 +48,6 @@ LOCAL_APPS = [
     "apps.catalog.apps.CatalogConfig",
     "apps.inventory.apps.InventoryConfig",
     "apps.orders.apps.OrdersConfig",
-    "apps.hub.apps.HubConfig",
     "apps.shipping.apps.ShippingConfig",
     "apps.payments.apps.PaymentsConfig",
     "apps.matching.apps.MatchingConfig",
