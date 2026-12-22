@@ -57,6 +57,11 @@ local use, and the live server has different passwords.
 - Reset emails: Render's free plan blocks SMTP, so the server calls the Apps Script in
   `docs/mail-script.gs` (`MAIL_WEBHOOK_URL`, `MAIL_WEBHOOK_SECRET` on Render). The limit is
   about 100 emails a day. Admins can also read open codes in the app.
+- Showcase accounts (`seed_showcase`, runs on every deploy and only adds what is missing):
+  seller1/2/3 and buyer at `fabrilink.com.bd`. They and the seeded demo accounts take their
+  password from `DEMO_USER_PASSWORD` on Render, the admin from `DEMO_ADMIN_PASSWORD`; a
+  change applies at the next deploy. If these were made easy for a demo, make them strong
+  again afterwards: an admin can read reset codes and change the payment accounts.
 - Secrets live only in Render's Environment tab. The owner pastes them there.
 - Push notifications go through Expo's push service (`backend/apps/notifications`). Android
   needs Firebase project `fabrilink-dad5f`: its FCM V1 key is uploaded on expo.dev

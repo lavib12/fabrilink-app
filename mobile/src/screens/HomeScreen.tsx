@@ -385,7 +385,7 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
   );
 }
 
-/** Small pictures of what this fabric can become, so buyers can imagine the finished piece. */
+/** Names of what this fabric can become; each opens its page with the yards needed. */
 function CanMake({ roll }: { roll: FabricRollListItem }) {
   const { t } = useTranslation();
   const ideas = ideasForRoll(roll);
@@ -404,7 +404,6 @@ function CanMake({ roll }: { roll: FabricRollListItem }) {
             accessibilityRole="button"
             accessibilityLabel={t(`make.items.${m.id}.name`)}
           >
-            <Image source={m.image} style={styles.makeThumb} accessibilityIgnoresInvertColors />
             <Text variant="caption" color="#17262B" style={{ fontWeight: "700" }} numberOfLines={1}>
               {t(`make.items.${m.id}.name`)}
             </Text>
@@ -551,13 +550,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingVertical: 3,
-    paddingLeft: 3,
-    paddingRight: spacing.sm,
+    minHeight: MIN_TOUCH,
+    paddingHorizontal: spacing.md,
     borderRadius: radius.md,
     backgroundColor: "rgba(255,255,255,0.92)",
   },
-  makeThumb: { width: 38, height: 38, borderRadius: radius.sm },
   heroTag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
   heroCta: {
     flexDirection: "row",

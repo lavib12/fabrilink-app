@@ -13,5 +13,8 @@ if [ "$USER_COUNT" = "0" ]; then
   python manage.py seed_demo
 fi
 
+# Easy accounts and low-priced listings for showing the app; skips what exists already.
+python manage.py seed_showcase
+
 # Swap the published seed passwords for the ones set in the environment.
 python manage.py set_demo_passwords

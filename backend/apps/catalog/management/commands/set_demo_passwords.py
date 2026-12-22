@@ -2,6 +2,7 @@ import os
 
 from django.core.management.base import BaseCommand
 
+from apps.catalog.management.commands.seed_showcase import SHOWCASE_EMAILS
 from apps.users.models import User
 
 ADMIN_EMAIL = "admin@fabrilink.com.bd"
@@ -12,6 +13,7 @@ DEMO_EMAILS = [
     "fabrics@beximcofilaments.com",
     "buyer@dhakatrendz.com",
     "newbuyer@testboutique.com",
+    *SHOWCASE_EMAILS,
 ]
 
 
