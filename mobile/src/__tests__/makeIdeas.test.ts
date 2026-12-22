@@ -24,6 +24,13 @@ describe("what a fabric can make", () => {
     expect(ideasForRoll(roll("Mystery cloth"))).toEqual([]);
   });
 
+  it("doesn't suggest shirts or panjabis for knits and denim just because they are cotton", () => {
+    const ids = (r: FabricRollListItem) => ideasForRoll(r).map((m) => m.id);
+    expect(ids(roll("Heavy Honeycomb Waffle Knit", "", "100% Cotton"))).toEqual(["tshirt", "hoodie", "kids"]);
+    expect(ids(roll("Selvedge Denim", "Denim", "100% Cotton"))[0]).toBe("jeans");
+    expect(ids(roll("Slub Chambray", "", "100% Cotton"))).toEqual(["shirt", "panjabi", "kurti"]);
+  });
+
   it("works out the yards for a number of pieces, rounded up to half a yard", () => {
     const shirt = MAKE_IDEAS.find((m) => m.id === "shirt")!;
     expect(yardsFor(shirt, 15)).toBe(26.5);

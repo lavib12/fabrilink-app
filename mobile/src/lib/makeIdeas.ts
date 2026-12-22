@@ -28,19 +28,26 @@ export const MAKE_IDEAS: MakeIdea[] = [
   { id: "curtain", image: require("../../assets/make/curtain.png"), yards: 3, match: /jacquard|damask|brocade|linen|canvas|polyester|velvet|twill/i },
 ];
 
+/** "Cotton" alone says little: knits and heavy cloth don't suit these light woven items. */
+const LIGHT_WOVEN = new Set(["shirt", "panjabi", "kurti", "bedsheet"]);
+const KNIT_OR_HEAVY = /knit|jersey|fleece|terry|waffle|\brib\b|pique|interlock|denim|twill|canvas|gabardine/i;
+
+function suits(idea: MakeIdea, roll: FabricRollListItem): boolean {
+  const text = [roll.title, roll.fabric_type_name, roll.composition, roll.finish, roll.pattern].join(" ");
+  if (LIGHT_WOVEN.has(idea.id) && KNIT_OR_HEAVY.test(text)) return false;
+  return idea.match.test(text);
+}
+
 /** What a roll is good for, in list order, so a slide can show it under the photo. */
 export function ideasForRoll(roll: FabricRollListItem, max = 3): MakeIdea[] {
-  const text = [roll.title, roll.fabric_type_name, roll.composition, roll.finish, roll.pattern].join(" ");
-  return MAKE_IDEAS.filter((m) => m.match.test(text)).slice(0, max);
+  return MAKE_IDEAS.filter((m) => suits(m, roll)).slice(0, max);
 }
 
 export const findMakeIdea = (id: string | undefined) => MAKE_IDEAS.find((m) => m.id === id);
 
-/** Rolls that suit an idea, best stocked first. */
+/** Rolls that suit an idea. */
 export function rollsForIdea(idea: MakeIdea, rolls: FabricRollListItem[]): FabricRollListItem[] {
-  return rolls.filter((r) =>
-    idea.match.test([r.title, r.fabric_type_name, r.composition, r.finish, r.pattern].join(" "))
-  );
+  return rolls.filter((r) => suits(idea, r));
 }
 
 /** Whole yards to buy for a number of pieces, rounded up to the next half yard. */
