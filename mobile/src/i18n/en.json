@@ -28,6 +28,7 @@
     "fabricName": "Describe the fabric in at least 3 characters."
   },
   "tabs": {
+    "home": "Home",
     "catalog": "Catalog",
     "exclusive": "For you",
     "cart": "Cart",
@@ -813,6 +814,41 @@
     "REFUNDED": {
       "title": "Refunded",
       "body": "Your money has been refunded."
+    }
+  },
+  "home": {
+    "hello": "Hello, {{name}}",
+    "tagline": "Surplus fabric from Bangladesh's export mills",
+    "shopByCategory": "Shop by category",
+    "seeAll": "See all",
+    "fullCatalog": "Full catalog",
+    "catalogTitle": "Browse the full catalog",
+    "catalogSubtitle": "Every fabric roll from verified mills",
+    "catalogCount": "{{count}} fabric rolls from verified mills",
+    "forYou": "Made for you",
+    "newArrivals": "New arrivals",
+    "bestPrice": "Best prices",
+    "samples": "Samples available",
+    "browseAll": "See all fabric in the catalog",
+    "slides": {
+      "surplus": {
+        "eyebrow": "Export-mill surplus",
+        "title": "Premium fabric, cut to the yard",
+        "body": "Buy just the yards you need from verified mills.",
+        "cta": "Shop now"
+      },
+      "samples": {
+        "eyebrow": "Try before you buy",
+        "title": "Order a sample first",
+        "body": "Feel the fabric and check the colour before a bulk order.",
+        "cta": "Request samples"
+      },
+      "request": {
+        "eyebrow": "Can't find it?",
+        "title": "Post a sourcing request",
+        "body": "Tell mills what you need and get offers.",
+        "cta": "Post a request"
+      }
     }
   }
 }

@@ -11,7 +11,7 @@ export default function BuyerOrdersScreen() {
       emptyTitle={t("orders.emptyBuyerTitle")}
       emptyMessage={t("orders.emptyBuyerMessage")}
       emptyActionLabel={t("cart.browse")}
-      onEmptyAction={() => router.navigate("/buyer")}
+      onEmptyAction={() => router.navigate("/buyer/catalog")}
     />
   );
 }

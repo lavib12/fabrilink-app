@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState, type ReactElement } from "react";
+import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from "react-native";
 
@@ -46,8 +46,11 @@ export function CatalogBrowser({
   showStatus = false,
   emptyTitle,
   emptyMessage,
+  initialCategory,
 }: {
   baseFilters?: RollFilters;
+  /** Category slug to start on, e.g. when the home page links to one category. */
+  initialCategory?: string;
   header?: ReactElement;
   showStatus?: boolean;
   emptyTitle?: string;
@@ -58,13 +61,20 @@ export function CatalogBrowser({
   const categories = useCategories();
 
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState<string | undefined>();
+  const [category, setCategory] = useState<string | undefined>(initialCategory);
   const [fabricType, setFabricType] = useState<string | undefined>();
   const [gsm, setGsm] = useState<GsmBand>("all");
   const [maxPrice, setMaxPrice] = useState("");
   const [color, setColor] = useState("");
   const [sort, setSort] = useState<SortKey>("newest");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // The tab stays mounted, so follow later links from the home page too.
+  useEffect(() => {
+    if (initialCategory !== undefined) {
+      setCategory(initialCategory || undefined);
+      setFabricType(undefined);
+    }
+  }, [initialCategory]);
 
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const debouncedColor = useDebouncedValue(color.trim(), 300);

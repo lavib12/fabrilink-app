@@ -44,7 +44,7 @@ export default function CartScreen() {
         title={t("cart.emptyTitle")}
         message={t("cart.emptyMessage")}
         actionLabel={t("cart.browse")}
-        onAction={() => router.navigate("/buyer")}
+        onAction={() => router.navigate("/buyer/catalog")}
       />
     );
   }

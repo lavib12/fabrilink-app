@@ -102,7 +102,7 @@ export default function SampleRequestsScreen() {
               title={isBuyer ? t("samples.emptyBuyerTitle") : t("samples.emptyFactoryTitle")}
               message={isBuyer ? t("samples.emptyBuyerBody") : t("samples.emptyFactoryBody")}
               actionLabel={isBuyer ? t("samples.browse") : undefined}
-              onAction={isBuyer ? () => router.navigate("/buyer") : undefined}
+              onAction={isBuyer ? () => router.navigate("/buyer/catalog") : undefined}
             />
           )
         }

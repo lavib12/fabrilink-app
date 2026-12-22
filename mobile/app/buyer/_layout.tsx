@@ -18,6 +18,10 @@ export default function BuyerLayout() {
       <Tabs screenOptions={screenOptions}>
         <Tabs.Screen
           name="index"
+          options={{ title: t("tabs.home"), tabBarIcon: tabIcon("home-outline", "home"), headerShown: false }}
+        />
+        <Tabs.Screen
+          name="catalog"
           options={{ title: t("tabs.catalog"), tabBarIcon: tabIcon("grid-outline", "grid") }}
         />
         <Tabs.Screen
@@ -25,7 +29,8 @@ export default function BuyerLayout() {
           options={{
             title: t("tabs.exclusive"),
             tabBarIcon: tabIcon("sparkles-outline", "sparkles"),
-            href: signedIn ? undefined : null,
+            // Opened from the home page's "For you" section, to keep the tab bar to five.
+            href: null,
           }}
         />
         <Tabs.Screen

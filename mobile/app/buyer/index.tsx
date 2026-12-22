@@ -1,5 +1,5 @@
-import { CatalogBrowser } from "@/components/CatalogBrowser";
+import { HomeScreen } from "@/screens/HomeScreen";
 
-export default function CatalogScreen() {
-  return <CatalogBrowser />;
+export default function BuyerHome() {
+  return <HomeScreen />;
 }

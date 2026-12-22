@@ -70,7 +70,7 @@ local use, and the live server has different passwords.
 
 Done and live: photos that match each fabric, colour swatch for listings without photos,
 edit / remove / put back a listing, forgot password with emailed code, return to the
-product after login. The latest APK is v5.
+product after login. The latest APK is v7 (app version 1.1.0, with push notifications).
 
 Left for the owner:
 
