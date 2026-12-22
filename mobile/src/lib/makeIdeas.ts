@@ -7,6 +7,8 @@ import type { FabricRollListItem } from "@/api/types";
  */
 export interface MakeIdea {
   id: string;
+  /** A bundled photo of a real one; sources are in assets/make/README.md. */
+  image?: number;
   /** Approximate yards for one piece. */
   yards: number;
   /** Matched against a roll's title, fabric type, composition, finish and pattern. */
@@ -14,16 +16,16 @@ export interface MakeIdea {
 }
 
 export const MAKE_IDEAS: MakeIdea[] = [
-  { id: "shirt", yards: 1.75, match: /cotton|poplin|oxford|chambray|linen|woven|voile|lawn/i },
+  { id: "shirt", image: require("../../assets/make/shirt.jpg"), yards: 1.75, match: /cotton|poplin|oxford|chambray|linen|woven|voile|lawn/i },
   { id: "panjabi", yards: 2.5, match: /cotton|linen|khadi|silk|jacquard|dobby|viscose/i },
-  { id: "kurti", yards: 2.5, match: /cotton|lawn|viscose|rayon|georgette|chiffon|silk|voile|modal/i },
-  { id: "tshirt", yards: 1.25, match: /jersey|knit|single|interlock|modal|spandex|rib|pique/i },
-  { id: "jeans", yards: 1.5, match: /denim|twill|chino|gabardine|canvas/i },
-  { id: "hoodie", yards: 2, match: /fleece|terry|french|waffle|knit|sweat/i },
-  { id: "dress", yards: 3.5, match: /silk|satin|charmeuse|chiffon|georgette|crepe|jacquard|brocade|damask/i },
-  { id: "kids", yards: 1, match: /cotton|jersey|knit|organic|muslin|lawn/i },
-  { id: "bedsheet", yards: 5, match: /cotton|percale|sateen|organic|muslin|linen/i },
-  { id: "curtain", yards: 3, match: /jacquard|damask|brocade|linen|canvas|polyester|velvet|twill/i },
+  { id: "kurti", image: require("../../assets/make/kurti.jpg"), yards: 2.5, match: /cotton|lawn|viscose|rayon|georgette|chiffon|silk|voile|modal/i },
+  { id: "tshirt", image: require("../../assets/make/tshirt.jpg"), yards: 1.25, match: /jersey|knit|single|interlock|modal|spandex|rib|pique/i },
+  { id: "jeans", image: require("../../assets/make/jeans.jpg"), yards: 1.5, match: /denim|twill|chino|gabardine|canvas/i },
+  { id: "hoodie", image: require("../../assets/make/hoodie.jpg"), yards: 2, match: /fleece|terry|french|waffle|knit|sweat/i },
+  { id: "dress", image: require("../../assets/make/dress.jpg"), yards: 3.5, match: /silk|satin|charmeuse|chiffon|georgette|crepe|jacquard|brocade|damask/i },
+  { id: "kids", image: require("../../assets/make/kids.jpg"), yards: 1, match: /cotton|jersey|knit|organic|muslin|lawn/i },
+  { id: "bedsheet", image: require("../../assets/make/bedsheet.jpg"), yards: 5, match: /cotton|percale|sateen|organic|muslin|linen/i },
+  { id: "curtain", image: require("../../assets/make/curtain.jpg"), yards: 3, match: /jacquard|damask|brocade|linen|canvas|polyester|velvet|twill/i },
 ];
 
 /** "Cotton" alone says little: knits and heavy cloth don't suit these light woven items. */

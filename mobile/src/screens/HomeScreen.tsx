@@ -400,11 +400,12 @@ function CanMake({ roll }: { roll: FabricRollListItem }) {
         {ideas.map((m) => (
           <Pressable
             key={m.id}
-            style={[styles.makeChip, { backgroundColor: colors.primarySoft }]}
+            style={[styles.makeChip, m.image ? styles.makeChipPhoto : null, { backgroundColor: colors.primarySoft }]}
             onPress={() => router.push({ pathname: "/make/[id]", params: { id: m.id } })}
             accessibilityRole="button"
             accessibilityLabel={t(`make.items.${m.id}.name`)}
           >
+            {m.image ? <Image source={m.image} style={styles.makeThumb} accessibilityIgnoresInvertColors /> : null}
             <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }} numberOfLines={1}>
               {t(`make.items.${m.id}.name`)}
             </Text>
@@ -556,6 +557,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
   },
+  makeChipPhoto: { paddingLeft: 4, paddingRight: spacing.sm },
+  makeThumb: { width: 40, height: 40, borderRadius: 20 },
   heroTag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
   heroCta: {
     flexDirection: "row",

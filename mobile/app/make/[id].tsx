@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,10 +31,13 @@ export default function MakeIdeaScreen() {
 
   const header = (
     <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
-      <View style={{ gap: spacing.xs }}>
-        <Text variant="heading">{name}</Text>
-        <Text muted>{t(`make.items.${idea.id}.desc`)}</Text>
-      </View>
+      <Row style={{ gap: spacing.md, alignItems: "center" }}>
+        {idea.image ? <Image source={idea.image} style={styles.picture} accessibilityIgnoresInvertColors /> : null}
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <Text variant="heading">{name}</Text>
+          <Text muted>{t(`make.items.${idea.id}.desc`)}</Text>
+        </View>
+      </Row>
 
       <Card style={{ gap: spacing.sm }}>
         <Row style={{ alignItems: "center", gap: spacing.sm }}>
@@ -132,6 +136,7 @@ function Stepper({ value, onChange }: { value: number; onChange: (v: number) => 
 }
 
 const styles = StyleSheet.create({
+  picture: { width: 112, height: 112, borderRadius: radius.lg },
   total: { padding: spacing.md, borderRadius: radius.md },
   stepBtn: {
     width: MIN_TOUCH,
