@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roll detail</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8FAFC; font-family: Inter, system-ui, sans-serif; color: #0F172A">
+  <div style="box-sizing: border-box; padding: 52px 16px 0; display: flex; flex-direction: column; gap: 12px">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+      <a href="BuyerHome.dc.html" aria-label="Back to catalog" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #0F172A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <span style="font-size: 16px; font-weight: 700">Roll details</span>
+      <button type="button" aria-label="Save roll" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #0F172A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+      </button>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 80px; gap: 12px">
+
+      <div style="grid-column: span 4; grid-row: span 2; border-radius: 22px; background: repeating-linear-gradient(45deg, #7DD3FC 0 3px, #38BDF8 3px 6px); padding: 12px; display: flex; flex-direction: column; justify-content: space-between">
+        <div style="display: flex; gap: 6px">
+          <span style="height: 26px; padding: 0 10px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center">Export surplus</span>
+          <span style="height: 26px; padding: 0 10px; border-radius: 999px; background: #CCFBF1; color: #0F766E; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center">Verified mill</span>
+        </div>
+        <div style="background: #0F172A; color: #F8FAFC; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+          <h1 style="margin: 0; font-size: 18px; line-height: 23px; font-weight: 700">Combed cotton poplin</h1>
+          <a href="BuyerHome.dc.html" style="font-size: 13px; color: #CBD5E1; text-decoration: none">Narayanganj Knit Mills ›</a>
+        </div>
+      </div>
+
+      <div style="grid-column: span 2; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B">Price</span>
+        <span style="font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums">৳185<span style="font-size: 13px; font-weight: 500; color: #64748B"> /yd</span></span>
+      </div>
+      <div style="grid-column: span 2; background: #CCFBF1; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #0F766E">On the roll</span>
+        <span style="font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums">420<span style="font-size: 13px; font-weight: 500; color: #0F766E"> yd · min 5</span></span>
+      </div>
+
+      <sc-for list="{{specs}}" as="s" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between">
+          <span style="font-size: 11px; font-weight: 600; color: #64748B">{{s.k}}</span>
+          <span style="font-size: 15px; font-weight: 800">{{s.v}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <section aria-label="Choose your cut" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B">Your cut</span>
+        <div style="display: flex; align-items: center; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden">
+          <button type="button" onClick="{{dec}}" aria-label="Remove half a yard" style="width: 44px; height: 40px; border: 0; background: #F1F5F9; font: 600 20px Inter, sans-serif; color: #0F172A">−</button>
+          <span aria-live="polite" style="width: 84px; text-align: center; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums">{{yardsLabel}} yd</span>
+          <button type="button" onClick="{{inc}}" aria-label="Add half a yard" style="width: 44px; height: 40px; border: 0; background: #F1F5F9; font: 600 20px Inter, sans-serif; color: #0F172A">+</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="position: relative; height: 28px; border-radius: 8px; background: #F1F5F9; overflow: hidden">
+          <div style="position: absolute; top: 0; bottom: 0; left: 0; width: {{minPct}}; background: repeating-linear-gradient(135deg, #FECACA 0 4px, #FEE2E2 4px 8px)"></div>
+          <div style="position: absolute; top: 0; bottom: 0; left: {{scrapLeft}}; width: {{minPct}}; background: repeating-linear-gradient(135deg, #FECACA 0 4px, #FEE2E2 4px 8px)"></div>
+          <div style="position: absolute; top: 0; bottom: 0; left: 0; width: {{cutPct}}; background: {{cutColor}}; opacity: 0.9; border-right: 2px solid #0F172A"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748B; font-variant-numeric: tabular-nums">
+          <span>0</span><span>105</span><span>210</span><span>315</span><span>420 yd</span>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 6px">
+        <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+          <button type="button" onClick="{{q.pick}}" style="flex-grow: 1; height: 34px; border-radius: 999px; border: 1px solid {{q.border}}; background: {{q.bg}}; color: {{q.fg}}; font: 600 13px Inter, sans-serif">{{q.label}}</button>
+        </sc-for>
+      </div>
+
+      <p style="margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: {{msgColor}}">{{msg}}</p>
+    </section>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 12px 16px 30px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; align-items: center; gap: 10px">
+    <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+      <span style="font-size: 12px; color: #64748B">Total</span>
+      <span style="font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums">৳{{total}}</span>
+    </div>
+    <button type="button" aria-label="Add to cart" style="width: 48px; height: 48px; border-radius: 14px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #0F172A; display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"></circle><circle cx="18" cy="20" r="1.5"></circle><path d="M2 3h3l2.5 12h11.5l2-8H6.2"></path></svg>
+    </button>
+    <a href="OrderTracking.dc.html" style="height: 48px; padding: 0 22px; border-radius: 14px; background: {{buyBg}}; color: #FFFFFF; font-size: 15px; font-weight: 700; text-decoration: none; display: flex; align-items: center">Buy now</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { yards: 50 };
+  }
+  setYards(v) {
+    const avail = 420;
+    const y = Math.min(Math.max(0, Math.round(v * 2) / 2), avail);
+    this.setState({ yards: y });
+  }
+  renderVals() {
+    const avail = 420, minCut = 5, price = 185;
+    const y = this.state.yards;
+    const left = Math.max(0, avail - y);
+    let valid = true, msg = 'Leaves ' + left + ' yd on the roll for the next buyer.';
+    if (y < minCut) { valid = false; msg = 'Minimum cut is ' + minCut + ' yd.'; }
+    else if (left > 0 && left < minCut) { valid = false; msg = 'That leaves a ' + left + ' yd scrap. Cut ' + (avail - minCut) + ' yd or less, or take the whole roll.'; }
+    else if (left === 0) { msg = 'You take the whole roll. No cut needed.'; }
+    const pct = (n) => (n / avail * 100).toFixed(2) + '%';
+    const quick = [
+      { label: '10 yd', v: 10 }, { label: '50 yd', v: 50 }, { label: '100 yd', v: 100 }, { label: 'Whole roll', v: avail }
+    ].map((q) => {
+      const on = q.v === y;
+      return { ...q, bg: on ? '#0F172A' : '#FFFFFF', fg: on ? '#FFFFFF' : '#0F172A', border: on ? '#0F172A' : '#E2E8F0', pick: () => this.setYards(q.v) };
+    });
+    return {
+      specs: [
+        { k: 'GSM', v: '120' }, { k: 'Width', v: '60 in' }, { k: 'Fibre', v: '100% cotton' }, { k: 'Colour', v: 'Sky' }
+      ],
+      yardsLabel: String(y),
+      inc: () => this.setYards(y + 0.5),
+      dec: () => this.setYards(y - 0.5),
+      quick,
+      minPct: pct(minCut),
+      scrapLeft: pct(avail - minCut),
+      cutPct: pct(y),
+      cutColor: valid ? '#2563EB' : '#DC2626',
+      msg,
+      msgColor: valid ? '#0F766E' : '#B91C1C',
+      total: (y * price).toLocaleString('en-IN'),
+      buyBg: valid ? '#2563EB' : '#94A3B8'
+    };
+  }
+}
+</script>
+</body>
+</html>

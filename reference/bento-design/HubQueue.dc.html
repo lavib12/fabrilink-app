@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cutting hub queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8FAFC; font-family: Inter, system-ui, sans-serif; color: #0F172A">
+  <div style="box-sizing: border-box; padding: 52px 16px 0; display: flex; flex-direction: column; gap: 14px">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #64748B">Hub staff · Tejgaon</span>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Today's queue</span>
+      </div>
+      <span style="height: 30px; padding: 0 12px; border-radius: 999px; background: #CCFBF1; color: #0F766E; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 3px; background: #0F766E"></span>On shift</span>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 80px; gap: 12px">
+      <div style="grid-column: span 4; grid-row: span 2; background: #0F172A; color: #F8FAFC; border-radius: 22px; padding: 16px; display: flex; gap: 14px; align-items: stretch">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #94A3B8">Next roll in</span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 19px; line-height: 24px; font-weight: 700">Scan the order label to start a cut</span>
+            <span style="font-size: 13px; color: #CBD5E1">Status updates for buyer and mill instantly</span>
+          </div>
+          <button type="button" style="height: 44px; border-radius: 12px; border: 0; background: #2563EB; color: #FFFFFF; font: 700 15px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 8px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>Scan barcode</button>
+        </div>
+        <div aria-hidden="true" style="width: 96px; flex-shrink: 0; border-radius: 16px; border: 2px dashed #334155; display: flex; align-items: center; justify-content: center; color: #5EEAD4">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M16 9v6"></path></svg>
+        </div>
+      </div>
+
+      <sc-for list="{{stages}}" as="s" hint-placeholder-count="4">
+        <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="border-radius: 20px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; font-family: Inter, sans-serif">
+          <span style="font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums">{{s.count}}</span>
+          <span style="font-size: 12px; font-weight: 600">{{s.label}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 800">{{listTitle}}</h2>
+      <button type="button" onClick="{{showAll}}" style="border: 0; background: transparent; color: #2563EB; font: 600 14px Inter, sans-serif; padding: 8px 0">Show all</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+        <div style="height: 64px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; padding: 0 8px 0 10px; display: flex; align-items: center; gap: 10px">
+          <span style="width: 40px; height: 40px; border-radius: 12px; background: {{r.hex}}; flex-shrink: 0"></span>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.id}} · {{r.cut}}</span>
+            <span style="display: inline-flex; align-items: center; gap: 5px; width: fit-content; height: 20px; padding: 0 8px; border-radius: 999px; background: {{r.pillBg}}; color: {{r.pillFg}}; font-size: 11px; font-weight: 700"><span style="width: 5px; height: 5px; border-radius: 3px; background: {{r.pillFg}}"></span>{{r.statusLabel}}</span>
+          </div>
+          <button type="button" onClick="{{r.advance}}" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #0F172A; color: #FFFFFF; font: 600 13px Inter, sans-serif; white-space: nowrap">{{r.cta}}</button>
+        </div>
+      </sc-for>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; padding: 20px; text-align: center; font-size: 14px; color: #64748B; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 18px">Nothing at this stage. Nice work.</p>
+      </sc-if>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 24px 28px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+    <a href="HubQueue.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #2563EB; font-size: 11px; font-weight: 700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Queue</a>
+    <a href="HubQueue.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #64748B; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"></path></svg>Scan</a>
+    <a href="HubQueue.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #64748B; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      filter: null,
+      orders: [
+        { id: '#FL-2041', cut: '50 yd poplin', hex: '#38BDF8', status: 'CUTTING' },
+        { id: '#FL-2044', cut: '120 yd denim', hex: '#1E3A8A', status: 'AT_HUB' },
+        { id: '#FL-2045', cut: '30 yd jersey', hex: '#F472B6', status: 'AT_HUB' },
+        { id: '#FL-2038', cut: '75 yd linen', hex: '#D6CFC0', status: 'CUT_DONE' },
+        { id: '#FL-2032', cut: '20 yd twill', hex: '#65A30D', status: 'PACKED' }
+      ]
+    };
+  }
+  renderVals() {
+    const flow = ['AT_HUB', 'CUTTING', 'CUT_DONE', 'PACKED', 'OUT_FOR_DELIVERY'];
+    const meta = {
+      AT_HUB: { label: 'At hub', bg: '#F1F5F9', fg: '#475569', cta: 'Start cut' },
+      CUTTING: { label: 'Cutting', bg: '#DBEAFE', fg: '#1D4ED8', cta: 'Cut done' },
+      CUT_DONE: { label: 'Cut done', bg: '#CCFBF1', fg: '#0F766E', cta: 'Packed' },
+      PACKED: { label: 'Packed', bg: '#FEF3C7', fg: '#92400E', cta: 'Hand over' },
+      OUT_FOR_DELIVERY: { label: 'Out for delivery', bg: '#CCFBF1', fg: '#0F766E', cta: 'Done' }
+    };
+    const orders = this.state.orders;
+    const f = this.state.filter;
+    const stages = flow.slice(0, 4).map((st) => {
+      const on = f === st;
+      return {
+        label: meta[st].label,
+        count: orders.filter((o) => o.status === st).length,
+        pressed: on ? 'true' : 'false',
+        bg: on ? '#0F172A' : '#FFFFFF',
+        fg: on ? '#FFFFFF' : '#0F172A',
+        border: on ? '#0F172A' : '#E2E8F0',
+        pick: () => this.setState({ filter: on ? null : st })
+      };
+    });
+    const visible = orders.filter((o) => o.status !== 'OUT_FOR_DELIVERY' && (!f || o.status === f));
+    const rows = visible.slice(0, 4).map((o) => {
+      const m = meta[o.status];
+      return {
+        ...o,
+        statusLabel: m.label,
+        pillBg: m.bg,
+        pillFg: m.fg,
+        cta: m.cta,
+        advance: () => {
+          const next = flow[flow.indexOf(o.status) + 1];
+          this.setState({ orders: this.state.orders.map((x) => (x.id === o.id ? { ...x, status: next } : x)) });
+        }
+      };
+    });
+    return {
+      stages,
+      rows,
+      empty: rows.length === 0,
+      listTitle: f ? meta[f].label : 'In the hub',
+      showAll: () => this.setState({ filter: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

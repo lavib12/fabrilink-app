@@ -1,0 +1,23 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-13T16:30:00Z"},
+  "title": "FabriLink Bento App Design",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 1000, "title": "Step 1 · Foundations & bento grid", "radius": 24},
+    "BuyerHome.dc.html": {"x": 0, "y": 1400, "w": 390, "h": 844, "title": "2a · Buyer home", "radius": 44, "is_interactive": true},
+    "RollDetail.dc.html": {"x": 470, "y": 1400, "w": 390, "h": 844, "title": "2b · Roll detail + yard cut", "radius": 44, "is_interactive": true},
+    "OrderTracking.dc.html": {"x": 940, "y": 1400, "w": 390, "h": 844, "title": "2c · Order tracking", "radius": 44, "is_interactive": true},
+    "FactoryDashboard.dc.html": {"x": 1410, "y": 1400, "w": 390, "h": 844, "title": "2d · Factory dashboard", "radius": 44, "is_interactive": true},
+    "HubQueue.dc.html": {"x": 1880, "y": 1400, "w": 390, "h": 844, "title": "2e · Cutting hub queue", "radius": 44, "is_interactive": true},
+    "Showcase.dc.html": {"x": 0, "y": 2650, "w": 1920, "h": 1080, "title": "Step 3 · Landscape showcase (1920×1080)", "radius": 24}
+  },
+  "order": ["Main.dc.html", "BuyerHome.dc.html", "RollDetail.dc.html", "OrderTracking.dc.html", "FactoryDashboard.dc.html", "HubQueue.dc.html", "Showcase.dc.html"],
+  "notes": {
+    "step1": {"x": 0, "y": -300, "text": "Step 1 · Foundations & bento grid", "kind": "title1", "maxW": 1280},
+    "step2": {"x": 0, "y": 1100, "text": "Step 2 · App screens (iPhone 390×844)", "kind": "title1", "maxW": 2270},
+    "step3": {"x": 0, "y": 2350, "text": "Step 3 · Landscape showcase", "kind": "title1", "maxW": 1920}
+  },
+  "designSystems": []
+}

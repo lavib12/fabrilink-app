@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FabriLink mobile showcase</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<div style="width: 1920px; height: 1080px; box-sizing: border-box; padding: 64px 52px 0; background: {{backdrop}}; font-family: Inter, system-ui, sans-serif; color: #F8FAFC; display: flex; flex-direction: column; gap: 44px; overflow: hidden">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 48px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #5EEAD4">FabriLink · iOS app</span>
+      <h1 style="margin: 0; font-size: 52px; line-height: 58px; font-weight: 800; letter-spacing: -0.02em">Surplus fabric, cut to order</h1>
+    </div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 14px">
+      <p style="margin: 0; max-width: 560px; text-align: right; font-size: 17px; line-height: 26px; color: #CBD5E1">One bento system for buyers, garment mills and the cutting hub: one hero tile per screen, one primary action in thumb reach.</p>
+      <div style="display: flex; gap: 10px">
+        <span style="height: 32px; padding: 0 14px; border-radius: 999px; background: #1E293B; border: 1px solid #334155; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #3B82F6"></span>Buyer</span>
+        <span style="height: 32px; padding: 0 14px; border-radius: 999px; background: #1E293B; border: 1px solid #334155; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FBBF24"></span>Factory</span>
+        <span style="height: 32px; padding: 0 14px; border-radius: 999px; background: #1E293B; border: 1px solid #334155; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2DD4BF"></span>Hub</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-start">
+
+    <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="padding: 8px; border-radius: 48px; background: #1E293B; border: 1px solid #334155">
+        <div style="width: 312px; height: 675px; border-radius: 40px; overflow: hidden; position: relative">
+          <div style="width: 390px; height: 844px; transform: scale(0.8); transform-origin: 0 0">
+            <dc-import name="BuyerHome" hint-size="390px,844px"></dc-import>
+          </div>
+        </div>
+      </div>
+      <figcaption style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #E2E8F0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #3B82F6"></span>Buyer · Home</figcaption>
+    </figure>
+
+    <figure style="margin: 28px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="padding: 8px; border-radius: 48px; background: #1E293B; border: 1px solid #334155">
+        <div style="width: 312px; height: 675px; border-radius: 40px; overflow: hidden; position: relative">
+          <div style="width: 390px; height: 844px; transform: scale(0.8); transform-origin: 0 0">
+            <dc-import name="RollDetail" hint-size="390px,844px"></dc-import>
+          </div>
+        </div>
+      </div>
+      <figcaption style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #E2E8F0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #3B82F6"></span>Buyer · Roll &amp; yard cut</figcaption>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="padding: 8px; border-radius: 48px; background: #1E293B; border: 1px solid #334155">
+        <div style="width: 312px; height: 675px; border-radius: 40px; overflow: hidden; position: relative">
+          <div style="width: 390px; height: 844px; transform: scale(0.8); transform-origin: 0 0">
+            <dc-import name="OrderTracking" hint-size="390px,844px"></dc-import>
+          </div>
+        </div>
+      </div>
+      <figcaption style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #E2E8F0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #3B82F6"></span>Buyer · Order tracking</figcaption>
+    </figure>
+
+    <figure style="margin: 28px 0 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="padding: 8px; border-radius: 48px; background: #1E293B; border: 1px solid #334155">
+        <div style="width: 312px; height: 675px; border-radius: 40px; overflow: hidden; position: relative">
+          <div style="width: 390px; height: 844px; transform: scale(0.8); transform-origin: 0 0">
+            <dc-import name="FactoryDashboard" hint-size="390px,844px"></dc-import>
+          </div>
+        </div>
+      </div>
+      <figcaption style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #E2E8F0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #FBBF24"></span>Factory · Dashboard</figcaption>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px">
+      <div style="padding: 8px; border-radius: 48px; background: #1E293B; border: 1px solid #334155">
+        <div style="width: 312px; height: 675px; border-radius: 40px; overflow: hidden; position: relative">
+          <div style="width: 390px; height: 844px; transform: scale(0.8); transform-origin: 0 0">
+            <dc-import name="HubQueue" hint-size="390px,844px"></dc-import>
+          </div>
+        </div>
+      </div>
+      <figcaption style="display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; color: #E2E8F0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #2DD4BF"></span>Hub · Cutting queue</figcaption>
+    </figure>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"backdrop":{"editor":"color","default":"#0F172A","options":["#0F172A","#1E3A8A","#134E4A","#334155"]},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { backdrop: this.props.backdrop ?? '#0F172A' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Factory dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8FAFC; font-family: Inter, system-ui, sans-serif; color: #0F172A">
+  <div style="box-sizing: border-box; padding: 52px 16px 0; display: flex; flex-direction: column; gap: 14px">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 13px; color: #64748B">Factory · November</span>
+        <span style="font-size: 20px; font-weight: 800; letter-spacing: -0.01em">Narayanganj Knit Mills</span>
+      </div>
+      <button type="button" aria-label="New listing" style="width: 44px; height: 44px; border-radius: 14px; border: 0; background: #2563EB; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 80px; gap: 12px">
+
+      <div style="grid-column: span 2; grid-row: span 2; background: #0F172A; color: #F8FAFC; border-radius: 22px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #94A3B8">Sales this month</span>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums">৳4,82,300</span>
+          <span style="font-size: 12px; font-weight: 700; color: #5EEAD4">+18% vs October</span>
+        </div>
+        <span style="font-size: 12px; color: #CBD5E1">2,610 yd across 41 orders</span>
+      </div>
+
+      <a href="HubQueue.dc.html" style="grid-column: span 2; background: #FEF3C7; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; color: #0F172A">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #92400E">Pickups today</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+        </div>
+        <span style="font-size: 22px; font-weight: 800">6 rolls</span>
+      </a>
+      <div style="grid-column: span 2; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B">Live rolls</span>
+        <span style="font-size: 22px; font-weight: 800">34<span style="font-size: 13px; font-weight: 500; color: #64748B"> · 9,480 yd</span></span>
+      </div>
+
+      <section aria-label="Weekly sales chart" style="grid-column: span 4; grid-row: span 2; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B">{{chartTitle}}</span>
+          <div role="group" aria-label="Chart unit" style="display: flex; background: #F1F5F9; border-radius: 10px; padding: 2px">
+            <sc-for list="{{modes}}" as="m" hint-placeholder-count="2">
+              <button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 8px; background: {{m.bg}}; color: {{m.fg}}; font: 600 12px Inter, sans-serif">{{m.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="flex-grow: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; align-items: end">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="8">
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+              <div style="width: 100%; height: {{b.h}}px; border-radius: 6px 6px 3px 3px; background: {{b.color}}"></div>
+              <span style="font-size: 10px; color: #64748B">{{b.w}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 17px; font-weight: 800">Needs your action</h2>
+      <a href="OrderTracking.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none; padding: 8px 0">All orders</a>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{todo}}" as="t" hint-placeholder-count="3">
+        <div style="height: 58px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 18px; padding: 0 8px 0 10px; display: flex; align-items: center; gap: 10px">
+          <span style="width: 38px; height: 38px; border-radius: 12px; background: {{t.hex}}; flex-shrink: 0"></span>
+          <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.title}}</span>
+            <span style="font-size: 12px; color: #64748B">{{t.sub}}</span>
+          </div>
+          <button type="button" style="height: 36px; padding: 0 12px; border-radius: 10px; border: 0; background: #0F172A; color: #FFFFFF; font: 600 13px Inter, sans-serif">{{t.cta}}</button>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; box-sizing: border-box; padding: 8px 12px 28px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+    <a href="FactoryDashboard.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #2563EB; font-size: 11px; font-weight: 700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Dashboard</a>
+    <a href="FactoryDashboard.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #64748B; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="M3 8l9 5 9-5M12 13v8"></path></svg>Stock</a>
+    <a href="FactoryDashboard.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #64748B; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><path d="M12 8v8M8 12h8"></path></svg>New listing</a>
+    <a href="OrderTracking.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #64748B; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Orders</a>
+    <a href="FactoryDashboard.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-decoration: none; color: #64748B; font-size: 11px; font-weight: 600">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path></svg>Profile</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'yd' };
+  }
+  renderVals() {
+    const yd = [210, 280, 190, 340, 300, 420, 380, 490];
+    const tk = [38, 52, 35, 64, 55, 79, 71, 92];
+    const data = this.state.mode === 'yd' ? yd : tk;
+    const max = Math.max(...data);
+    const bars = data.map((v, i) => ({
+      w: 'W' + (i + 1),
+      h: Math.round(v / max * 104),
+      color: i === data.length - 1 ? '#2563EB' : '#BFDBFE'
+    }));
+    const modes = [{ id: 'yd', label: 'Yards' }, { id: 'tk', label: '৳ (000)' }].map((m) => {
+      const on = this.state.mode === m.id;
+      return { ...m, pressed: on ? 'true' : 'false', bg: on ? '#FFFFFF' : 'transparent', fg: on ? '#0F172A' : '#64748B', pick: () => this.setState({ mode: m.id }) };
+    });
+    return {
+      bars,
+      modes,
+      chartTitle: this.state.mode === 'yd' ? 'Yards sold · last 8 weeks' : 'Sales ৳ (thousand) · last 8 weeks',
+      todo: [
+        { hex: '#1E3A8A', title: 'Stretch denim · 120 yd', sub: 'Pickup 2:00 pm · #FL-2047', cta: 'Ready' },
+        { hex: '#F472B6', title: 'Single jersey · 2 rolls', sub: 'Low stock · 96 yd left', cta: 'Restock' },
+        { hex: '#D6CFC0', title: 'Washed linen blend', sub: 'Sourcing request match', cta: 'Offer' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

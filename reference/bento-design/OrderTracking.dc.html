@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order tracking</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2563EB}a:hover{color:#1D4ED8}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #F8FAFC; font-family: Inter, system-ui, sans-serif; color: #0F172A">
+  <div style="box-sizing: border-box; padding: 52px 16px 0; display: flex; flex-direction: column; gap: 12px">
+
+    <header style="display: flex; justify-content: space-between; align-items: center; height: 44px">
+      <a href="BuyerHome.dc.html" aria-label="Back to orders" style="width: 44px; height: 44px; border-radius: 14px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #0F172A; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+      </a>
+      <span style="font-size: 16px; font-weight: 700">Order #FL-2041</span>
+      <span style="width: 44px"></span>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 80px; gap: 12px">
+
+      <div style="grid-column: span 4; grid-row: span 2; background: #0F172A; color: #F8FAFC; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #DBEAFE; color: #1D4ED8; font-size: 12px; font-weight: 700"><span style="width: 6px; height: 6px; border-radius: 3px; background: #1D4ED8"></span>Cutting</span>
+          <span style="font-size: 13px; color: #CBD5E1">Step 5 of 10</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 20px; line-height: 25px; font-weight: 700">Your 50 yd is being cut at the hub</span>
+          <span style="font-size: 13px; color: #CBD5E1">Combed cotton poplin · Narayanganj Knit Mills</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{bar}}" as="b" hint-placeholder-count="10">
+            <span style="height: 6px; border-radius: 3px; background: {{b.color}}"></span>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="grid-column: span 2; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B">Amount</span>
+        <span style="font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums">৳9,250</span>
+        <span style="font-size: 12px; color: #0F766E; font-weight: 600">Paid on credit line</span>
+      </div>
+      <div style="grid-column: span 2; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #64748B">Deliver to</span>
+        <span style="font-size: 15px; font-weight: 700">Dhanmondi, Dhaka</span>
+        <span style="font-size: 12px; color: #64748B">Dhaka Trendz studio</span>
+      </div>
+    </div>
+
+    <section aria-label="Order timeline" style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column">
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="10">
+        <div style="display: flex; align-items: center; gap: 12px; height: 23px">
+          <span style="flex-shrink: 0; width: 14px; height: 14px; box-sizing: border-box; border-radius: 7px; background: {{s.dot}}; border: 3px solid {{s.ring}}"></span>
+          <span style="flex-grow: 1; font-size: 13px; font-weight: {{s.weight}}; color: {{s.fg}}">{{s.label}}</span>
+          <span style="font-size: 12px; color: #64748B; font-variant-numeric: tabular-nums">{{s.when}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 12px 16px 30px; background: #FFFFFF; border-top: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 10px">
+    <p style="margin: 0; font-size: 12px; line-height: 16px; color: #64748B">Cancelling closes once cutting starts. Questions about your cut? Message the hub.</p>
+    <div style="display: flex; gap: 10px">
+      <button type="button" disabled="" style="flex-grow: 1; height: 48px; border-radius: 14px; border: 1px solid #E2E8F0; background: #F1F5F9; color: #64748B; font: 600 15px Inter, sans-serif">Cancel order</button>
+      <button type="button" style="flex-grow: 1; height: 48px; border-radius: 14px; border: 0; background: #2563EB; color: #FFFFFF; font: 700 15px Inter, sans-serif">Message hub</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const labels = [
+      ['Paid · credit approved', '9:02'],
+      ['Pickup scheduled', '9:15'],
+      ['Picked up from mill', '11:40'],
+      ['At cutting hub', '13:05'],
+      ['Cutting', 'now'],
+      ['Cut done', ''],
+      ['Packed', ''],
+      ['Out for delivery', ''],
+      ['Delivered', ''],
+      ['Completed', '']
+    ];
+    const current = 4;
+    const steps = labels.map((l, i) => {
+      const done = i < current, now = i === current;
+      return {
+        label: l[0],
+        when: l[1],
+        dot: done ? '#14B8A6' : now ? '#FFFFFF' : '#FFFFFF',
+        ring: done ? '#14B8A6' : now ? '#2563EB' : '#CBD5E1',
+        fg: done || now ? '#0F172A' : '#64748B',
+        weight: now ? '700' : '500'
+      };
+    });
+    const bar = labels.map((l, i) => ({ color: i < current ? '#14B8A6' : i === current ? '#2563EB' : '#334155' }));
+    return { steps, bar };
+  }
+}
+</script>
+</body>
+</html>
