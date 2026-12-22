@@ -50,7 +50,7 @@ LISTINGS = [
      "100% Cotton", 150, 58, "Sky Blue", "#8FC1E3", "Basket Weave", 95, 180, "1542178623-549d77f5262e"),
     (1, WOVEN, ("pure-linen", "Pure European Flax Linen"), "Linen Blend — Cream",
      "55% Linen, 45% Cotton", 160, 56, "Cream", "#DDD0AC", "Plain Weave", 140, 160, "1686806374120-e7ae3f19801d"),
-    (2, WOVEN, ("cotton-suiting", "Cotton Suiting"), "Textured Suiting — Rust",
+    (2, WOVEN, ("textured-suiting", "Textured Suiting"), "Textured Suiting — Rust",
      "65% Polyester, 35% Viscose", 240, 58, "Rust", "#8E4519", "Hopsack Weave", 120, 140, "1705493254146-710211d851fa"),
     (0, DENIM, ("stretch-indigo-denim", "Stretch Indigo Denim 11.5oz"), "Stretch Denim — Dark Indigo",
      "98% Cotton, 2% Elastane", 380, 58, "Dark Indigo", "#1F2538", "3/1 Twill", 160, 220, "1770795263937-cf927f63c001"),
