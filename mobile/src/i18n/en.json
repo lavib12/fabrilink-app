@@ -855,12 +855,25 @@
   "make": {
     "title": "What you can make",
     "notFound": "We couldn't find this item.",
-    "perPiece": "About {{yards}} yards for one piece",
+    "pickSize": "Choose a size",
+    "yardsEach": "Fabric for one",
+    "yards": "{{yards}} yards",
+    "measure": {
+      "chest": "Chest {{value}} in",
+      "waist": "Waist {{value}} in",
+      "age": "{{value}} years",
+      "height": "{{value}} feet high"
+    },
+    "beds": {
+      "single": "Single, 1 pillow cover",
+      "double": "Double, 2 pillow covers",
+      "king": "King, 2 pillow covers"
+    },
     "howMany": "How many pieces?",
     "fewer": "Fewer pieces",
     "more": "More pieces",
-    "total": "{{pieces}} pieces need about {{yards}} yards",
-    "yardsNote": "A guide for 58–60 inch wide fabric and adult sizes. Add a little extra for cutting.",
+    "total": "{{pieces}} pieces ({{size}}) need about {{yards}} yards",
+    "yardsNote": "A guide for 58–60 inch wide fabric. Narrower fabric or a loose fit needs more, so check with your tailor.",
     "goodFabrics": "Good fabrics for this",
     "howToOrder": "Tap a fabric below to order just the yards you need, or ask for a sample first.",
     "fabricsFor": "Fabrics for {{name}}",
@@ -909,7 +922,7 @@
       },
       "bedsheet": {
         "name": "Bedsheet",
-        "desc": "A double bedsheet with two pillow covers.",
+        "desc": "Bedsheets with matching pillow covers.",
         "fabrics": "Cotton percale, sateen, muslin, linen"
       },
       "curtain": {

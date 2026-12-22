@@ -9,7 +9,7 @@ import { RollCard } from "@/components/RollCard";
 import { Button, Card, CardSkeletonGrid, EmptyState, ErrorState, Row, Text } from "@/components/ui";
 import { useRolls } from "@/hooks/queries";
 import { formatNumber } from "@/lib/format";
-import { findMakeIdea, rollsForIdea, yardsFor } from "@/lib/makeIdeas";
+import { findMakeIdea, type MakeSize, rollsForIdea, yardsFor } from "@/lib/makeIdeas";
 import { MIN_TOUCH, radius, spacing, useTheme } from "@/theme";
 
 const ALL_ROLLS = {};
@@ -22,12 +22,18 @@ export default function MakeIdeaScreen() {
   const idea = findMakeIdea(id);
   const rolls = useRolls(ALL_ROLLS);
   const [pieces, setPieces] = useState(10);
+  const [sizeIndex, setSizeIndex] = useState<number | null>(null);
   const suitable = useMemo(() => (idea ? rollsForIdea(idea, rolls.data ?? []) : []), [idea, rolls.data]);
 
   if (!idea) {
     return <EmptyState title={t("make.notFound")} actionLabel={t("home.browseAll")} onAction={() => router.navigate("/buyer/catalog")} />;
   }
   const name = t(`make.items.${idea.id}.name`);
+  const chosen = sizeIndex ?? idea.usual;
+  const size = idea.sizes[chosen];
+  const measureText = (s: MakeSize) =>
+    idea.measuredBy === "bed" ? t(`make.beds.${s.measure}`) : t(`make.measure.${idea.measuredBy}`, { value: s.measure });
+  const sizeName = (s: MakeSize) => s.label ?? measureText(s);
 
   const header = (
     <View style={{ gap: spacing.md, paddingBottom: spacing.md }}>
@@ -43,9 +49,24 @@ export default function MakeIdeaScreen() {
         <Row style={{ alignItems: "center", gap: spacing.sm }}>
           <Ionicons name="resize-outline" size={20} color={colors.primary} />
           <Text variant="label" style={{ flex: 1 }}>
-            {t("make.perPiece", { yards: formatNumber(idea.yards, 2) })}
+            {t("make.pickSize")}
+          </Text>
+          <Text variant="caption" muted>
+            {t("make.yardsEach")}
           </Text>
         </Row>
+        <View accessibilityRole="radiogroup" style={{ gap: spacing.xs }}>
+          {idea.sizes.map((s, i) => (
+            <SizeRow
+              key={s.measure}
+              name={sizeName(s)}
+              detail={s.label ? measureText(s) : undefined}
+              yards={t("make.yards", { yards: formatNumber(s.yards, 2) })}
+              selected={i === chosen}
+              onPress={() => setSizeIndex(i)}
+            />
+          ))}
+        </View>
         <Row style={{ alignItems: "center", gap: spacing.md }}>
           <Text muted style={{ flex: 1 }}>
             {t("make.howMany")}
@@ -54,7 +75,13 @@ export default function MakeIdeaScreen() {
         </Row>
         <View style={[styles.total, { backgroundColor: colors.primarySoft }]}>
           <Text variant="label" color={colors.primary} numeric>
-            {t("make.total", { pieces: formatNumber(pieces, 0), yards: formatNumber(yardsFor(idea, pieces), 1) })}
+            {size
+              ? t("make.total", {
+                  pieces: formatNumber(pieces, 0),
+                  size: sizeName(size),
+                  yards: formatNumber(yardsFor(size.yards, pieces), 1),
+                })
+              : ""}
           </Text>
         </View>
         <Text variant="caption" muted>
@@ -110,6 +137,54 @@ export default function MakeIdeaScreen() {
   );
 }
 
+function SizeRow({
+  name,
+  detail,
+  yards,
+  selected,
+  onPress,
+}: {
+  name: string;
+  detail?: string;
+  yards: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      accessibilityLabel={[name, detail, yards].filter(Boolean).join(", ")}
+      style={[
+        styles.sizeRow,
+        {
+          borderColor: selected ? colors.primary : colors.border,
+          backgroundColor: selected ? colors.primarySoft : colors.surface,
+        },
+      ]}
+    >
+      <Ionicons
+        name={selected ? "radio-button-on" : "radio-button-off"}
+        size={20}
+        color={selected ? colors.primary : colors.textMuted}
+      />
+      <Text variant="label" style={detail ? { width: 40 } : { flex: 1 }}>
+        {name}
+      </Text>
+      {detail ? (
+        <Text muted style={{ flex: 1 }}>
+          {detail}
+        </Text>
+      ) : null}
+      <Text variant="label" numeric color={selected ? colors.primary : colors.text}>
+        {yards}
+      </Text>
+    </Pressable>
+  );
+}
+
 function Stepper({ value, onChange }: { value: number; onChange: (v: number) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -138,6 +213,15 @@ function Stepper({ value, onChange }: { value: number; onChange: (v: number) => 
 const styles = StyleSheet.create({
   picture: { width: 112, height: 112, borderRadius: radius.lg },
   total: { padding: spacing.md, borderRadius: radius.md },
+  sizeRow: {
+    minHeight: MIN_TOUCH,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+  },
   stepBtn: {
     width: MIN_TOUCH,
     height: MIN_TOUCH,
