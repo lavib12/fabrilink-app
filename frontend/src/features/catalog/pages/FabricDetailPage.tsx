@@ -134,11 +134,9 @@ export const FabricDetailPage: React.FC = () => {
 
   // Real-time Pricing Calculations
   const fabricCost = requestedYards * unitPrice;
-  const platformCommission = fabricCost * 0.06;
-  const cuttingFee = 150 + requestedYards * 5;
+  // The buyer pays fabric and delivery; FabriLink's charges come out of the seller's payout.
   const deliveryFee = 120;
-  const vatAmount = (platformCommission + cuttingFee) * 0.15;
-  const totalPayable = fabricCost + platformCommission + cuttingFee + deliveryFee + vatAmount;
+  const totalPayable = fabricCost + deliveryFee;
 
   const handleYardsChange = (newVal: number) => {
     const clamped = Math.max(0, Math.min(availYards, newVal));
@@ -527,20 +525,8 @@ export const FabricDetailPage: React.FC = () => {
                 <span className="font-semibold text-foreground">{formatBDT(fabricCost)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Hub Precision Cutting & Inspection Fee</span>
-                <span className="font-semibold text-foreground">{formatBDT(cuttingFee)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Platform Quality Escrow Fee (6%)</span>
-                <span className="font-semibold text-foreground">{formatBDT(platformCommission)}</span>
-              </div>
-              <div className="flex justify-between">
                 <span className="text-muted-foreground">Direct Courier Delivery (Dhaka / Metro)</span>
                 <span className="font-semibold text-foreground">{formatBDT(deliveryFee)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Bangladesh VAT (15% on services)</span>
-                <span className="font-semibold text-foreground">{formatBDT(vatAmount)}</span>
               </div>
               <div className="pt-2 border-t border-border flex justify-between text-sm font-extrabold text-foreground">
                 <span>Total Payable</span>

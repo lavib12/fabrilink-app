@@ -249,8 +249,11 @@ When a boutique requests a partial cut ($y_{req}$) from a factory roll of total 
   This mathematically guarantees that factories are never left with unsellable 1–3 yard scraps.
 
 ### 2. Transparent Pricing Formula
-Every breakdown order calculates transparently:
-$$\text{Total} = (\text{Yardage} \times \text{Price/yd}) + \text{Base Cut Fee (৳150)} + (\text{Yardage} \times \text{৳5/yd}) + \text{Platform Fee (6\%)} + \text{Courier Fee (৳120)} + \text{VAT}$$
+The buyer pays the fabric and delivery only:
+$$\text{Buyer Total} = (\text{Yardage} \times \text{Price/yd}) + \text{Courier Fee (৳120 per order)}$$
+
+FabriLink's charges come out of the seller's payout, for each roll cut:
+$$\text{Seller Payout} = \text{Fabric Price} - \text{Platform Fee (4\%)} - \text{Cutting Fee (৳150)} - \text{VAT (15\% of those two fees)}$$
 
 ### 3. Concurrency Protection
 Roll reservations execute within database transactions with row-level locks:

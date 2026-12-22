@@ -19,9 +19,8 @@ from common.utils import generate_reference_code
 from .models import Cart, CartItem, Order, OrderItem, OrderStatusChoices, OrderTrackingEvent
 
 # Platform Fee Rates
-COMMISSION_RATE = Decimal("0.06")  # 6% Platform commission
-BASE_CUTTING_FEE = Decimal("150.00")  # ৳150 base machine cut fee
-PER_YARD_CUTTING_FEE = Decimal("5.00")  # ৳5 per yard
+COMMISSION_RATE = Decimal("0.04")  # 4% Platform commission
+CUTTING_FEE = Decimal("150.00")  # ৳150 for each roll cut, whatever the yards
 STANDARD_DELIVERY_FEE = Decimal("120.00")  # ৳120 courier flat fee
 BD_VAT_RATE = Decimal("0.15")  # 15% VAT on commission & cutting service
 
@@ -77,15 +76,15 @@ STATUS_EVENT_TITLES = {
 }
 
 
-def seller_charges(line_total: Decimal, yards: Decimal) -> dict[str, Decimal]:
+def seller_charges(line_total: Decimal) -> dict[str, Decimal]:
     """
-    What FabriLink keeps from the seller for one roll cut: the 6% platform fee, the
-    cutting fee (each roll is cut on its own), and 15% VAT on those two. The rest is
+    What FabriLink keeps from the seller for one roll cut: the 4% platform fee, the
+    flat cutting fee (each roll is cut on its own), and 15% VAT on those two. The rest is
     the seller's payout. The buyer pays none of these.
     """
     cents = Decimal("0.01")
     commission = (line_total * COMMISSION_RATE).quantize(cents)
-    cutting = (BASE_CUTTING_FEE + (yards * PER_YARD_CUTTING_FEE)).quantize(cents)
+    cutting = CUTTING_FEE
     vat = ((commission + cutting) * BD_VAT_RATE).quantize(cents)
     payout = max(line_total - commission - cutting - vat, Decimal("0.00")).quantize(cents)
     return {"commission": commission, "cutting": cutting, "vat": vat, "payout": payout}
@@ -109,7 +108,7 @@ def calculate_order_fees(lines: list[tuple[Decimal, Decimal]]) -> dict[str, Deci
             "total_amount": zero,
         }
     subtotal = sum((t for _, t in lines), zero)
-    charges = [seller_charges(t, y) for y, t in lines]
+    charges = [seller_charges(t) for _, t in lines]
     commission = sum((c["commission"] for c in charges), zero)
     cutting = sum((c["cutting"] for c in charges), zero)
     vat = sum((c["vat"] for c in charges), zero)
@@ -355,7 +354,7 @@ def checkout_cart(
             subtotal=line_total,
             min_cut_length_snapshot=roll.min_cut_length_yards,
             remaining_yards_snapshot=roll.available_yards,
-            factory_payout_amount=seller_charges(line_total, yards)["payout"],
+            factory_payout_amount=seller_charges(line_total)["payout"],
             status="PENDING",
         )
 

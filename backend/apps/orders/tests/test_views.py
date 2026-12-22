@@ -107,4 +107,4 @@ def test_only_the_seller_and_admins_see_the_seller_payout(
         item = api_client.get(url).json()["data"]["items"][0]
         assert ("factory_payout_amount" in item) is sees
         if sees:
-            assert item["factory_payout_amount"] == "3436.50"
+            assert item["factory_payout_amount"] == "3643.50"

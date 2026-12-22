@@ -251,20 +251,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({ isOpen, onClose, onCartU
                       <span className="font-semibold text-foreground">{formatBDT(Number(fees.items_subtotal))}</span>
                     </div>
                     <div className="flex justify-between text-muted-foreground">
-                      <span>Platform Commission (6%)</span>
-                      <span>{formatBDT(Number(fees.platform_commission_fee))}</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Precision Machine Cutting Fee</span>
-                      <span>{formatBDT(Number(fees.cutting_fee))}</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
                       <span>Courier Delivery (Flat Dhaka)</span>
                       <span>{formatBDT(Number(fees.delivery_fee))}</span>
-                    </div>
-                    <div className="flex justify-between text-muted-foreground">
-                      <span>Govt VAT (15% on services)</span>
-                      <span>{formatBDT(Number(fees.vat_tax_amount))}</span>
                     </div>
                     <div className="pt-2 border-t border-border flex justify-between text-sm font-extrabold text-foreground">
                       <span>Total Amount Payable</span>

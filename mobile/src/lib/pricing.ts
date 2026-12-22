@@ -5,9 +5,9 @@
  * The buyer pays the fabric price plus delivery. The platform fee, cutting fee and VAT
  * on them are taken from the seller's payout for each roll.
  */
-export const COMMISSION_RATE = 0.06;
-export const BASE_CUTTING_FEE = 150;
-export const PER_YARD_CUTTING_FEE = 5;
+export const COMMISSION_RATE = 0.04;
+/** For each roll cut, whatever the yards. */
+export const CUTTING_FEE = 150;
 export const STANDARD_DELIVERY_FEE = 120;
 export const VAT_RATE = 0.15;
 
@@ -51,9 +51,9 @@ export function estimateFees(lines: PricedLine[]): FeeEstimate {
   return { fabric, delivery, total: roundHalfEven2(fabric + delivery) };
 }
 
-export function sellerCharges(lineTotal: number, yards: number): SellerCharges {
+export function sellerCharges(lineTotal: number): SellerCharges {
   const commission = roundHalfEven2(lineTotal * COMMISSION_RATE);
-  const cutting = roundHalfEven2(BASE_CUTTING_FEE + yards * PER_YARD_CUTTING_FEE);
+  const cutting = CUTTING_FEE;
   const vat = roundHalfEven2((commission + cutting) * VAT_RATE);
   const payout = Math.max(roundHalfEven2(lineTotal - commission - cutting - vat), 0);
   return { commission, cutting, vat, payout };

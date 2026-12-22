@@ -106,18 +106,18 @@ def test_add_to_cart_and_checkout_flow(buyer_company, fabric_roll):
 
 
 def test_seller_pays_the_platform_charges():
-    # 10 yd at 390: fee 234, cutting 150 + 50 = 200, VAT 15% of 434 = 65.10
-    c = seller_charges(Decimal("3900.00"), Decimal("10"))
+    # 10 yd at 390: fee 4% = 156, cutting 150, VAT 15% of 306 = 45.90
+    c = seller_charges(Decimal("3900.00"))
     assert c == {
-        "commission": Decimal("234.00"),
-        "cutting": Decimal("200.00"),
-        "vat": Decimal("65.10"),
-        "payout": Decimal("3400.90"),
+        "commission": Decimal("156.00"),
+        "cutting": Decimal("150.00"),
+        "vat": Decimal("45.90"),
+        "payout": Decimal("3548.10"),
     }
 
 
 def test_seller_payout_never_goes_below_zero():
-    assert seller_charges(Decimal("100.00"), Decimal("1"))["payout"] == Decimal("0.00")
+    assert seller_charges(Decimal("100.00"))["payout"] == Decimal("0.00")
 
 
 def test_buyer_pays_fabric_and_delivery_only():
@@ -125,15 +125,15 @@ def test_buyer_pays_fabric_and_delivery_only():
     assert fees["items_subtotal"] == Decimal("4900.00")
     assert fees["delivery_fee"] == Decimal("120.00")
     assert fees["total_amount"] == Decimal("5020.00")
-    # Each roll is cut on its own, so each pays its own base cutting fee.
-    assert fees["cutting_fee"] == Decimal("200.00") + Decimal("175.00")
-    assert fees["platform_commission_fee"] == Decimal("234.00") + Decimal("60.00")
+    # Each roll is cut on its own, so each pays the cutting fee, whatever its yards.
+    assert fees["cutting_fee"] == Decimal("300.00")
+    assert fees["platform_commission_fee"] == Decimal("156.00") + Decimal("40.00")
 
 
 @pytest.mark.django_db
 def test_checkout_records_seller_payout(buyer_company, fabric_roll):
     add_item_to_cart(buyer=buyer_company, roll_id=str(fabric_roll.id), requested_yards=Decimal("20.00"))
     order = checkout_cart(buyer=buyer_company, payment_method="BKASH")
-    # 20 yd x 200 = 4000; fee 240, cutting 250, VAT 73.50
+    # 20 yd x 200 = 4000; fee 160, cutting 150, VAT 46.50
     assert order.total_amount == Decimal("4120.00")
-    assert order.items.first().factory_payout_amount == Decimal("3436.50")
+    assert order.items.first().factory_payout_amount == Decimal("3643.50")

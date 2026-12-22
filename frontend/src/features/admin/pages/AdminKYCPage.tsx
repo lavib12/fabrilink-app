@@ -245,7 +245,7 @@ export const AdminKYCPage: React.FC = () => {
             </div>
           </div>
           <p className="text-3xl font-extrabold text-primary">{formatBDT(totalCommissions)}</p>
-          <p className="text-xs text-muted-foreground font-medium">6% marketplace take-rate</p>
+          <p className="text-xs text-muted-foreground font-medium">4% on new orders</p>
         </div>
       </div>
 

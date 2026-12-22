@@ -85,6 +85,7 @@ interface OrderItemData {
   requested_yards: string | number;
   unit_price: string | number;
   subtotal: string | number;
+  factory_payout_amount?: string | number;
   status: string;
 }
 
@@ -226,7 +227,13 @@ export const FactoryDashboardPage: React.FC = () => {
           : Number(o.items_subtotal || 0)),
       0
     );
-  const netEarnings = grossSalesRevenue * 0.94; // 94% factory payout after 6% platform fee
+  // Each item carries the payout fixed at checkout, so older orders keep their own rate.
+  const netEarnings = orders
+    .filter((o) => !["CANCELLED", "REFUNDED"].includes(o.status))
+    .reduce(
+      (sum, o) => sum + (o.items ?? []).reduce((s, item) => s + Number(item.factory_payout_amount || 0), 0),
+      0
+    );
 
   // Quick 1-click template application (optimizes creation speed by ~85%)
   const applyPresetTemplate = (preset: FabricPreset) => {
@@ -436,7 +443,7 @@ export const FactoryDashboardPage: React.FC = () => {
             {formatBDT(netEarnings)}
           </p>
           <p className="text-xs text-muted-foreground font-medium">
-            94% net settlement to bank account
+            Net settlement to bank account
           </p>
         </div>
       </div>
@@ -967,7 +974,7 @@ export const FactoryDashboardPage: React.FC = () => {
           <div>
             <h3 className="text-base font-bold text-foreground">Earnings Statement & Payouts Ledger</h3>
             <p className="text-xs text-muted-foreground">
-              Automated 94% net settlement to Bangladesh corporate bank account upon precision cut handover.
+              Automated net settlement to Bangladesh corporate bank account upon precision cut handover.
             </p>
           </div>
 
@@ -977,8 +984,8 @@ export const FactoryDashboardPage: React.FC = () => {
               <p className="text-xl font-extrabold text-foreground mt-0.5">{formatBDT(grossSalesRevenue)}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">Platform Commission (6%)</p>
-              <p className="text-xl font-extrabold text-muted-foreground mt-0.5">{formatBDT(grossSalesRevenue * 0.06)}</p>
+              <p className="text-muted-foreground">FabriLink Charges (platform fee, cutting, VAT)</p>
+              <p className="text-xl font-extrabold text-muted-foreground mt-0.5">{formatBDT(grossSalesRevenue - netEarnings)}</p>
             </div>
             <div>
               <p className="text-muted-foreground">Net Factory Disbursed</p>

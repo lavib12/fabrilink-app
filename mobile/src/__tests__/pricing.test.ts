@@ -23,12 +23,12 @@ describe("estimateFees (mirrors calculate_order_fees)", () => {
 
 describe("sellerCharges (mirrors seller_charges)", () => {
   it("takes the fee, cutting and VAT from the seller", () => {
-    expect(sellerCharges(3900, 10)).toEqual({ commission: 234, cutting: 200, vat: 65.1, payout: 3400.9 });
-    expect(sellerCharges(4000, 20).payout).toBe(3436.5);
+    expect(sellerCharges(3900)).toEqual({ commission: 156, cutting: 150, vat: 45.9, payout: 3548.1 });
+    expect(sellerCharges(4000).payout).toBe(3643.5);
   });
 
   it("never pays out less than zero", () => {
-    expect(sellerCharges(100, 1).payout).toBe(0);
+    expect(sellerCharges(100).payout).toBe(0);
   });
 });
 describe("roundHalfEven2 (Python Decimal default rounding)", () => {
