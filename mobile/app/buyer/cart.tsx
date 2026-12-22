@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { type ComponentRef, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Pressable, RefreshControl, ScrollView, View } from "react-native";
 
@@ -28,6 +28,7 @@ export default function CartScreen() {
   const checkout = useCheckout();
   const gatewayLive = useGatewayLive();
   const [payment, setPayment] = useState<PaymentMethod>("BKASH");
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [address, setAddress] = useState("");
   const [addressError, setAddressError] = useState<string>();
   const [editing, setEditing] = useState<CartItem | null>(null);
@@ -64,6 +65,7 @@ export default function CartScreen() {
     }
     if (!isDeliveryAddress(address)) {
       setAddressError(t("checkout.addressRequired"));
+      scroll.current?.scrollTo({ y: 0, animated: true });
       return;
     }
     try {
@@ -81,6 +83,7 @@ export default function CartScreen() {
   return (
     <>
       <ScrollView
+        ref={scroll}
         contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}
         refreshControl={<RefreshControl refreshing={cart.isRefetching} onRefresh={() => void cart.refetch()} />}
         keyboardShouldPersistTaps="handled"
@@ -92,6 +95,22 @@ export default function CartScreen() {
             </Text>
           </Card>
         ) : null}
+
+        {/* First, so nobody misses it: without an address the order can't be delivered. */}
+        <Card>
+          <TextField
+            label={t("checkout.address")}
+            placeholder={t("checkout.addressPlaceholder")}
+            hint={t("checkout.addressHint")}
+            value={address}
+            onChangeText={(v) => {
+              setAddress(v);
+              setAddressError(undefined);
+            }}
+            error={addressError}
+            multiline
+          />
+        </Card>
 
         {items.map((item) => (
           <Card key={item.id} style={{ gap: spacing.sm }}>
@@ -139,18 +158,6 @@ export default function CartScreen() {
         <Card style={{ gap: spacing.md }}>
           <Text variant="subheading">{t("checkout.paymentMethod")}</Text>
           <PaymentMethodPicker value={payment} onChange={setPayment} />
-          <TextField
-            label={t("checkout.address")}
-            placeholder={t("checkout.addressPlaceholder")}
-            hint={t("checkout.addressHint")}
-            value={address}
-            onChangeText={(v) => {
-              setAddress(v);
-              setAddressError(undefined);
-            }}
-            error={addressError}
-            multiline
-          />
         </Card>
 
         <Button

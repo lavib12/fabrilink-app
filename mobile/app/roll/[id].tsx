@@ -118,6 +118,8 @@ export default function RollDetailScreen() {
   const onBuyNow = async () => {
     if (!isDeliveryAddress(address)) {
       setAddressError(t("checkout.addressRequired"));
+      // The field may be scrolled out of view, so say it in a dialog too.
+      Alert.alert(t("checkout.address"), t("checkout.addressRequired"));
       return;
     }
     try {
@@ -378,9 +380,6 @@ export default function RollDetailScreen() {
           />
         }
       >
-        <FeeBreakdown fees={estimate} estimate />
-        <Text variant="label">{t("checkout.paymentMethod")}</Text>
-        <PaymentMethodPicker value={payment} onChange={setPayment} />
         <TextField
           label={t("checkout.address")}
           placeholder={t("checkout.addressPlaceholder")}
@@ -393,6 +392,9 @@ export default function RollDetailScreen() {
           error={addressError}
           multiline
         />
+        <FeeBreakdown fees={estimate} estimate />
+        <Text variant="label">{t("checkout.paymentMethod")}</Text>
+        <PaymentMethodPicker value={payment} onChange={setPayment} />
       </Sheet>
 
       {sampleOpen ? (
