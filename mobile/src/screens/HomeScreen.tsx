@@ -22,7 +22,7 @@ import { Row, Skeleton, Text } from "@/components/ui";
 import { useCart, useCategories, useRolls } from "@/hooks/queries";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatBDT, formatNumber, toNumber } from "@/lib/format";
-import { MAKE_IDEAS } from "@/lib/makeIdeas";
+import { ideasForRoll } from "@/lib/makeIdeas";
 import { MIN_TOUCH, radius, spacing, useTheme } from "@/theme";
 import { useAuth } from "@/store/auth";
 
@@ -133,8 +133,6 @@ export function HomeScreen() {
       </View>
 
       <BannerCarousel rolls={all} />
-
-      <MakeIdeas />
 
       {/* Catalog: its own section, as the way into every fabric */}
       <SectionTitle title={t("home.shopByCategory")} action={t("home.seeAll")} onAction={() => goCatalog()} />
@@ -307,6 +305,7 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
             <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }} numberOfLines={1}>
               {r.mill_name}
             </Text>
+            <CanMake roll={r} />
             <Row style={{ alignItems: "center", justifyContent: "space-between", marginTop: spacing.xs }}>
               <Text variant="subheading" color="#FFFFFF" numeric>
                 {formatBDT(r.price_per_yard)}
@@ -385,43 +384,31 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
   );
 }
 
-// ---------- what can you make ----------
-
-function MakeIdeas() {
+/** Small pictures of what this fabric can become, so buyers can imagine the finished piece. */
+function CanMake({ roll }: { roll: FabricRollListItem }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const ideas = ideasForRoll(roll);
+  if (ideas.length === 0) return null;
   return (
-    <View>
-      <SectionTitle title={t("home.makeTitle")} />
-      <Text muted style={{ paddingHorizontal: spacing.md, marginTop: -spacing.xs, marginBottom: spacing.sm }}>
-        {t("home.makeSubtitle")}
+    <View style={{ gap: 4, marginTop: spacing.xs }}>
+      <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }}>
+        {t("home.hero.canMake")}
       </Text>
-      <FlatList
-        data={MAKE_IDEAS}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: spacing.md, gap: spacing.sm }}
-        keyExtractor={(m) => m.id}
-        renderItem={({ item }) => (
-          <Pressable
-            onPress={() => router.push({ pathname: "/make/[id]", params: { id: item.id } })}
-            accessibilityRole="button"
-            accessibilityLabel={`${t(`make.items.${item.id}.name`)}, ${t("make.perPieceShort", { yards: formatNumber(item.yards, 2) })}`}
-            style={({ pressed }) => [
-              styles.makeCard,
-              { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.85 : 1 },
-            ]}
-          >
-            <Image source={item.image} style={styles.makeImage} accessibilityIgnoresInvertColors />
-            <Text variant="label" numberOfLines={1}>
-              {t(`make.items.${item.id}.name`)}
-            </Text>
-            <Text variant="caption" muted numeric>
-              {t("make.perPieceShort", { yards: formatNumber(item.yards, 2) })}
-            </Text>
-          </Pressable>
-        )}
-      />
+      <Row style={{ gap: spacing.xs, flexWrap: "wrap" }}>
+        {ideas.map((m) => (
+          <View key={m.id} style={styles.makeChip}>
+            <Image source={m.image} style={styles.makeThumb} accessibilityIgnoresInvertColors />
+            <View>
+              <Text variant="caption" color="#17262B" style={{ fontWeight: "700", lineHeight: 15 }} numberOfLines={1}>
+                {t(`make.items.${m.id}`)}
+              </Text>
+              <Text variant="caption" color="#5B6B6E" style={{ fontSize: 11, lineHeight: 13 }} numeric>
+                {t("home.hero.yardsEach", { yards: formatNumber(m.yards, 2) })}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </Row>
     </View>
   );
 }
@@ -557,6 +544,17 @@ const styles = StyleSheet.create({
   heroSlide: { justifyContent: "flex-end" },
   heroShadeTop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(10,25,28,0.15)" },
   heroShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "70%", backgroundColor: "rgba(10,25,28,0.55)" },
+  makeChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 3,
+    paddingLeft: 3,
+    paddingRight: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: "rgba(255,255,255,0.92)",
+  },
+  makeThumb: { width: 34, height: 34, borderRadius: radius.sm },
   heroTag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
   heroCta: {
     flexDirection: "row",
@@ -566,14 +564,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
   },
-  makeCard: {
-    width: 124,
-    padding: spacing.sm,
-    gap: 4,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  makeImage: { width: "100%", aspectRatio: 1, borderRadius: radius.md },
   slideCta: {
     flexDirection: "row",
     alignItems: "center",

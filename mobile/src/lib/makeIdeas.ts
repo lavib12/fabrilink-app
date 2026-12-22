@@ -1,9 +1,9 @@
 import type { FabricRollListItem } from "@/api/types";
 
 /**
- * "What can you make with this fabric?" ideas for small buyers: what a garment or home
- * item needs, roughly how many yards one piece takes, and which fabrics suit it.
- * Yards assume a 58–60 inch wide fabric and an adult size; they are a starting guide.
+ * Things a small buyer can make from a fabric (shirt, panjabi, bedsheet…), shown on the
+ * home banner so they can picture what the yards become. Yards are for one adult piece
+ * from 58–60 inch wide fabric: a rough guide.
  */
 export interface MakeIdea {
   id: string;
@@ -28,16 +28,8 @@ export const MAKE_IDEAS: MakeIdea[] = [
   { id: "curtain", image: require("../../assets/make/curtain.png"), yards: 3, match: /jacquard|damask|brocade|linen|canvas|polyester|velvet|twill/i },
 ];
 
-export const findMakeIdea = (id: string | undefined) => MAKE_IDEAS.find((m) => m.id === id);
-
-/** Rolls that suit an idea, best stocked first. */
-export function rollsForIdea(idea: MakeIdea, rolls: FabricRollListItem[]): FabricRollListItem[] {
-  return rolls.filter((r) =>
-    idea.match.test([r.title, r.fabric_type_name, r.composition, r.finish, r.pattern].join(" "))
-  );
-}
-
-/** Whole yards to buy for a number of pieces, rounded up to the next half yard. */
-export function yardsFor(idea: MakeIdea, pieces: number): number {
-  return Math.ceil(idea.yards * Math.max(1, pieces) * 2) / 2;
+/** What a roll is good for, in list order, so a slide can show it under the photo. */
+export function ideasForRoll(roll: FabricRollListItem, max = 3): MakeIdea[] {
+  const text = [roll.title, roll.fabric_type_name, roll.composition, roll.finish, roll.pattern].join(" ");
+  return MAKE_IDEAS.filter((m) => m.match.test(text)).slice(0, max);
 }

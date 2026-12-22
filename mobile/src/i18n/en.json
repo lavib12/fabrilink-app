@@ -850,80 +850,26 @@
         "cta": "Post a request"
       }
     },
-    "makeTitle": "What can you make?",
-    "makeSubtitle": "See how much fabric each item needs, then pick a fabric to order or sample.",
     "hero": {
       "eyebrow": "Featured fabric",
       "sample": "Sample available",
-      "cta": "Order or sample"
+      "cta": "Order or sample",
+      "canMake": "What you can make from it",
+      "yardsEach": "~{{yards}} yd each"
     }
   },
   "make": {
-    "title": "What you can make",
-    "notFound": "We couldn't find this item.",
-    "perPiece": "About {{yards}} yards for one piece",
-    "perPieceShort": "~{{yards}} yd each",
-    "howMany": "How many pieces?",
-    "fewer": "Fewer pieces",
-    "more": "More pieces",
-    "total": "{{pieces}} pieces need about {{yards}} yards",
-    "yardsNote": "A guide for 58–60 inch wide fabric and adult sizes. Add a little extra for cutting.",
-    "goodFabrics": "Good fabrics for this",
-    "howToOrder": "Tap a fabric below to order just the yards you need, or ask for a sample first.",
-    "fabricsFor": "Fabrics for {{name}}",
-    "noneYet": "No matching fabric is listed right now. Post a request and mills will offer you fabric.",
-    "postRequest": "Post a sourcing request",
     "items": {
-      "shirt": {
-        "name": "Shirt",
-        "desc": "Formal or casual shirts for men and women.",
-        "fabrics": "Cotton poplin, oxford, chambray, linen, voile"
-      },
-      "panjabi": {
-        "name": "Panjabi",
-        "desc": "For Eid, weddings and everyday wear.",
-        "fabrics": "Cotton, linen, khadi, silk, jacquard, viscose"
-      },
-      "kurti": {
-        "name": "Kurti / three-piece",
-        "desc": "Kurti, salwar kameez and tops.",
-        "fabrics": "Lawn, cotton, viscose, rayon, georgette, chiffon"
-      },
-      "tshirt": {
-        "name": "T-shirt",
-        "desc": "Soft, stretchy everyday T-shirts and polos.",
-        "fabrics": "Single jersey, interlock, rib, pique, modal"
-      },
-      "jeans": {
-        "name": "Jeans / trousers",
-        "desc": "Jeans, chinos and work trousers.",
-        "fabrics": "Denim, twill, chino, gabardine"
-      },
-      "hoodie": {
-        "name": "Hoodie / sweatshirt",
-        "desc": "Warm winter tops.",
-        "fabrics": "Fleece, French terry, waffle knit"
-      },
-      "dress": {
-        "name": "Dress / gown",
-        "desc": "Party dresses, gowns and evening wear.",
-        "fabrics": "Silk, satin, chiffon, georgette, crepe, brocade"
-      },
-      "kids": {
-        "name": "Kids' wear",
-        "desc": "Frocks, rompers and baby sets.",
-        "fabrics": "Soft cotton, jersey, muslin, organic cotton"
-      },
-      "bedsheet": {
-        "name": "Bedsheet",
-        "desc": "A double bedsheet with two pillow covers.",
-        "fabrics": "Cotton percale, sateen, muslin, linen"
-      },
-      "curtain": {
-        "name": "Curtain",
-        "desc": "One curtain panel for a window or door.",
-        "fabrics": "Jacquard, damask, linen, canvas, polyester"
-      }
+      "shirt": "Shirt",
+      "panjabi": "Panjabi",
+      "kurti": "Kurti / three-piece",
+      "tshirt": "T-shirt",
+      "jeans": "Jeans / trousers",
+      "hoodie": "Hoodie / sweatshirt",
+      "dress": "Dress / gown",
+      "kids": "Kids' wear",
+      "bedsheet": "Bedsheet",
+      "curtain": "Curtain"
     }
   }
 }
