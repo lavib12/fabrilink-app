@@ -957,9 +957,9 @@
     "areaPlaceholder": "যেমন: ধানমন্ডি",
     "street": "বাসা, রোড, দোকান",
     "streetPlaceholder": "যেমন: বাসা ১২, রোড ৫",
-    "chooseDivision": "বিভাগ বেছে নিন।",
-    "chooseDistrict": "জেলা বেছে নিন।",
     "emptyTitle": "কোনো ঠিকানা সেভ করা নেই",
-    "emptyBody": "একবার ঠিকানা সেভ করলে সব অর্ডারে ব্যবহার করা যাবে।"
+    "emptyBody": "একবার ঠিকানা সেভ করলে সব অর্ডারে ব্যবহার করা যাবে।",
+    "divisionPlaceholder": "যেমন: ঢাকা",
+    "districtPlaceholder": "যেমন: গাজীপুর"
   }
 }

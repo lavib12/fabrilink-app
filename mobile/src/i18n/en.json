@@ -957,9 +957,9 @@
     "areaPlaceholder": "e.g. Dhanmondi",
     "street": "House, road, shop",
     "streetPlaceholder": "e.g. House 12, Road 5",
-    "chooseDivision": "Choose a division.",
-    "chooseDistrict": "Choose a district.",
     "emptyTitle": "No saved address",
-    "emptyBody": "Save an address once and use it for every order."
+    "emptyBody": "Save an address once and use it for every order.",
+    "divisionPlaceholder": "e.g. Dhaka",
+    "districtPlaceholder": "e.g. Gazipur"
   }
 }

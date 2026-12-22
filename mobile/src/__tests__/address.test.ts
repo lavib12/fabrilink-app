@@ -1,5 +1,4 @@
 import { addressLine } from "@/lib/address";
-import { DIVISIONS } from "@/lib/bdDistricts";
 import { addressSchema } from "@/lib/schemas";
 
 const good = {
@@ -8,13 +7,6 @@ const good = {
 };
 
 describe("delivery address", () => {
-  it("lists all 64 districts once", () => {
-    const names = DIVISIONS.flatMap((d) => d.districts.map(([n]) => n));
-    expect(DIVISIONS).toHaveLength(8);
-    expect(names).toHaveLength(64);
-    expect(new Set(names).size).toBe(64);
-  });
-
   it("writes the address on one line without repeating Dhaka", () => {
     expect(addressLine({ ...good, landmark: "" })).toBe("House 12, Road 5, Dhanmondi, Dhaka");
   });

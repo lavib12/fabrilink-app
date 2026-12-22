@@ -96,8 +96,8 @@ export const addressSchema = z.object({
     .trim()
     .transform((v) => v.replace(/[\s-]/g, ""))
     .pipe(z.string().regex(BD_PHONE_REGEX, "validation.phone")),
-  division: z.string().min(1, "address.chooseDivision"),
-  district: z.string().min(1, "address.chooseDistrict"),
+  division: z.string().trim().min(2, "validation.min2"),
+  district: z.string().trim().min(2, "validation.min2"),
   upazila_thana: z.string().trim().min(2, "validation.min2"),
   street_address: z.string().trim().min(3, "validation.min3"),
 });
