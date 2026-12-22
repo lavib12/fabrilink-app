@@ -110,6 +110,23 @@ def on_order_event(sender, instance: OrderTrackingEvent, created, **kwargs):
     if event.to_status in MILL_STATUS_TEXT:
         notify(_mill_users(order), title=_order_title(order), body=_text(MILL_STATUS_TEXT[event.to_status]), url=url)
 
+    # Admins: a new order with no payment to check first, e.g. cash on delivery.
+    if event.from_status == S.DRAFT and event.to_status == S.PAID_CREDIT_APPROVED:
+        cod = order.payment_method == "COD"
+        notify(
+            staff_users("ADMIN"),
+            title=(
+                {"en": "New cash on delivery order", "bn": "নতুন ক্যাশ অন ডেলিভারি অর্ডার"}
+                if cod
+                else {"en": "New order", "bn": "নতুন অর্ডার"}
+            ),
+            body={
+                "en": f"{order.buyer.name} placed {order.order_number}. Total: BDT {order.total_amount:,.0f}.",
+                "bn": f"{order.buyer.name} {order.order_number} অর্ডার দিয়েছে। মোট: ৳{order.total_amount:,.0f}।",
+            },
+            url=url,
+        )
+
     # Admins: packed fabric waiting for FabriLink's vehicle.
     if event.to_status == S.PACKED and order.delivery_by == DeliveryByChoices.FABRILINK:
         notify(

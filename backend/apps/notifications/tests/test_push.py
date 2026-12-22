@@ -122,7 +122,12 @@ def test_paid_order_reaches_buyer_and_mill(world, sent, django_capture_on_commit
 def test_steps_reach_buyer_and_packed_reaches_admin_and_dead_tokens_are_dropped(world, sent, monkeypatch, django_capture_on_commit_callbacks):
     with django_capture_on_commit_callbacks(execute=True):
         order = _buy(world, method="COD")
-    assert _to(sent) == {token(2)}  # paid on delivery: the mill hears at once
+    # Paid on delivery: the mill and the admin hear at once.
+    assert _to(sent) == {token(2), token(3)}
+    admin_msg = next(m for m in sent if m["to"] == token(3))
+    assert admin_msg["title"] == "নতুন ক্যাশ অন ডেলিভারি অর্ডার"
+    assert order["order_number"] in admin_msg["body"] and "3,120" in admin_msg["body"]
+    assert admin_msg["data"]["url"] == f"/order/{order['id']}"
 
     sent.clear()
     with django_capture_on_commit_callbacks(execute=True):
