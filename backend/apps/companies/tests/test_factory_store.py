@@ -211,6 +211,7 @@ class TestSellerHiddenFromBuyers:
 
     def test_buyer_sees_fabrilink_not_the_mill(self, fabric_setup, buyer_user):
         f_comp, _, _, r_public, _ = fabric_setup
+        FabricRoll.objects.filter(id=r_public.id).update(lot_batch_number="SQ-TWL-77")
         anon = APIClient()
         buyer = APIClient()
         buyer.force_authenticate(user=buyer_user[0])
@@ -221,16 +222,20 @@ class TestSellerHiddenFromBuyers:
                 assert row["mill_name"] == "FabriLink verified mill"
                 assert row["factory_id"] is None
             assert detail["mill_contact_phone"] == ""
+            assert detail["lot_batch_number"] == ""
+            assert "SQ-TWL-77" not in str(listed)
             assert "Square" not in str(listed) + str(detail)
             assert "Gorai" not in str(detail)
 
     def test_mill_and_staff_still_see_the_seller(self, fabric_setup, factory_user):
         f_comp, _, _, r_public, _ = fabric_setup
+        FabricRoll.objects.filter(id=r_public.id).update(lot_batch_number="SQ-TWL-77")
         mill = APIClient()
         mill.force_authenticate(user=factory_user[0])
         detail = mill.get(f"/api/v1/catalog/rolls/{r_public.id}/").data["data"]
         assert detail["mill_name"] == "Square Fashions Ltd."
         assert detail["factory_id"] == str(f_comp.id)
+        assert detail["lot_batch_number"] == "SQ-TWL-77"
         admin = User.objects.create_user(
             email="ops2@test.com", phone="+8801711000112", password="TestPassword123!",
             role=RoleChoices.ADMIN,

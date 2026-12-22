@@ -38,6 +38,9 @@ class HideSellerMixin:
             data["factory_id"] = None
             if "mill_contact_phone" in data:
                 data["mill_contact_phone"] = ""
+            if "lot_batch_number" in data:
+                # Mills put their initials in it ("HM-WAF-412").
+                data["lot_batch_number"] = ""
             if instance.location_address:
                 # The area helps with delivery; the street would point at the mill.
                 address = instance.location_address

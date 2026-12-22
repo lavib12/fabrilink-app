@@ -394,10 +394,12 @@ export const FabricDetailPage: React.FC = () => {
                 <span className="text-muted-foreground">Chemical / Mechanical Finish</span>
                 <span className="font-semibold text-foreground text-right">{roll.finish}</span>
               </div>
-              <div className="grid grid-cols-2 p-3.5 hover:bg-muted/10">
-                <span className="text-muted-foreground">Batch / Lot Identifier</span>
-                <span className="font-mono text-foreground text-right">{roll.lot_batch_number || "SQ-BATCH-A1"}</span>
-              </div>
+              {roll.lot_batch_number && (
+                <div className="grid grid-cols-2 p-3.5 hover:bg-muted/10">
+                  <span className="text-muted-foreground">Batch / Lot Identifier</span>
+                  <span className="font-mono text-foreground text-right">{roll.lot_batch_number}</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
