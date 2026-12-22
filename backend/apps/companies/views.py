@@ -3,7 +3,8 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from common.exceptions import NotFoundError
+from apps.catalog.seller_privacy import can_see_seller, viewer_is_staff
+from common.exceptions import NotFoundError, PermissionDeniedError
 from common.permissions import CanBuildFabricProfileForBuyer, IsAdmin
 
 from .models import Company, CompanyTypeChoices, VerificationStatusChoices
@@ -169,7 +170,7 @@ class BuyerListView(APIView):
 
 
 class FactoryStoreListView(APIView):
-    """List verified garment factories / mills with active surplus stores."""
+    """List verified garment mills (FabriLink staff only)."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -178,6 +179,9 @@ class FactoryStoreListView(APIView):
         description="List verified garment mills with active surplus fabric stores",
     )
     def get(self, request):
+        # Which mills sell on FabriLink stays private (see apps.catalog.seller_privacy).
+        if not viewer_is_staff(request.user):
+            raise PermissionDeniedError("Only FabriLink staff can list the mills.")
         factories = (
             Company.objects.filter(
                 company_type=CompanyTypeChoices.FACTORY,
@@ -191,7 +195,7 @@ class FactoryStoreListView(APIView):
 
 
 class FactoryStorefrontDetailView(APIView):
-    """Retrieve full storefront details of a garment factory mill."""
+    """A mill's storefront, for FabriLink staff and the mill itself."""
 
     permission_classes = [permissions.AllowAny]
 
@@ -200,6 +204,9 @@ class FactoryStorefrontDetailView(APIView):
         description="Get garment factory storefront profile, location, and surplus stats",
     )
     def get(self, request, factory_id):
+        # A mill's page is for FabriLink staff and the mill itself, not for buyers.
+        if not can_see_seller(request, factory_id):
+            raise NotFoundError("Garment factory store not found.")
         factory = (
             Company.objects.filter(
                 id=factory_id,

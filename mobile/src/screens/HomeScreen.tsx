@@ -302,8 +302,9 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
             <Text variant="subheading" color="#FFFFFF" numberOfLines={2}>
               {r.title}
             </Text>
-            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }} numberOfLines={1}>
-              {r.mill_name}
+            {/* Buyers see the fabric, not which mill listed it. */}
+            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }} numberOfLines={1} numeric>
+              {[r.composition, r.gsm ? `${r.gsm} GSM` : ""].filter(Boolean).join(" · ")}
             </Text>
             <CanMake roll={r} />
             <Row style={{ alignItems: "center", justifyContent: "space-between", marginTop: spacing.xs }}>
@@ -396,17 +397,24 @@ function CanMake({ roll }: { roll: FabricRollListItem }) {
       </Text>
       <Row style={{ gap: spacing.xs, flexWrap: "wrap" }}>
         {ideas.map((m) => (
-          <View key={m.id} style={styles.makeChip}>
+          <Pressable
+            key={m.id}
+            style={styles.makeChip}
+            onPress={() => router.push({ pathname: "/make/[id]", params: { id: m.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={`${t(`make.items.${m.id}.name`)}, ${t("home.hero.yardsEach", { yards: formatNumber(m.yards, 2) })}`}
+          >
             <Image source={m.image} style={styles.makeThumb} accessibilityIgnoresInvertColors />
             <View>
               <Text variant="caption" color="#17262B" style={{ fontWeight: "700", lineHeight: 15 }} numberOfLines={1}>
-                {t(`make.items.${m.id}`)}
+                {t(`make.items.${m.id}.name`)}
               </Text>
               <Text variant="caption" color="#5B6B6E" style={{ fontSize: 11, lineHeight: 13 }} numeric>
                 {t("home.hero.yardsEach", { yards: formatNumber(m.yards, 2) })}
               </Text>
             </View>
-          </View>
+            <Ionicons name="chevron-forward" size={14} color="#5B6B6E" />
+          </Pressable>
         ))}
       </Row>
     </View>
@@ -554,7 +562,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: "rgba(255,255,255,0.92)",
   },
-  makeThumb: { width: 34, height: 34, borderRadius: radius.sm },
+  makeThumb: { width: 38, height: 38, borderRadius: radius.sm },
   heroTag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
   heroCta: {
     flexDirection: "row",

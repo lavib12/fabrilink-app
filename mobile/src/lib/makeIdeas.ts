@@ -33,3 +33,17 @@ export function ideasForRoll(roll: FabricRollListItem, max = 3): MakeIdea[] {
   const text = [roll.title, roll.fabric_type_name, roll.composition, roll.finish, roll.pattern].join(" ");
   return MAKE_IDEAS.filter((m) => m.match.test(text)).slice(0, max);
 }
+
+export const findMakeIdea = (id: string | undefined) => MAKE_IDEAS.find((m) => m.id === id);
+
+/** Rolls that suit an idea, best stocked first. */
+export function rollsForIdea(idea: MakeIdea, rolls: FabricRollListItem[]): FabricRollListItem[] {
+  return rolls.filter((r) =>
+    idea.match.test([r.title, r.fabric_type_name, r.composition, r.finish, r.pattern].join(" "))
+  );
+}
+
+/** Whole yards to buy for a number of pieces, rounded up to the next half yard. */
+export function yardsFor(idea: MakeIdea, pieces: number): number {
+  return Math.ceil(idea.yards * Math.max(1, pieces) * 2) / 2;
+}

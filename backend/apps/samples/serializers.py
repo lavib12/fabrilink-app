@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from apps.catalog.seller_privacy import SELLER_LABEL, can_see_seller
+
 from .models import SampleRequest, SampleStatus
 
 
@@ -37,6 +39,14 @@ class SampleRequestSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = fields
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # The buyer who asked for the sample sees FabriLink, not the mill.
+        if not can_see_seller(self.context.get("request"), instance.factory_id):
+            data["factory_id"] = None
+            data["factory_name"] = SELLER_LABEL
+        return data
 
 
 class SampleRequestCreateSerializer(serializers.Serializer):

@@ -30,7 +30,7 @@ class SampleRequestListView(APIView):
         roll_filter = request.query_params.get("roll")
         if roll_filter:
             qs = qs.filter(fabric_roll_id=roll_filter)
-        return Response({"success": True, "data": SampleRequestSerializer(qs, many=True).data})
+        return Response({"success": True, "data": SampleRequestSerializer(qs, many=True, context={"request": request}).data})
 
     @extend_schema(request=SampleRequestCreateSerializer, responses={201: SampleRequestSerializer})
     def post(self, request):
@@ -49,7 +49,7 @@ class SampleRequestListView(APIView):
             {
                 "success": True,
                 "message": "Sample requested. The mill will confirm it soon.",
-                "data": SampleRequestSerializer(sample).data,
+                "data": SampleRequestSerializer(sample, context={"request": request}).data,
             },
             status=status.HTTP_201_CREATED,
         )
@@ -69,7 +69,7 @@ class SampleRequestDetailView(APIView):
     @extend_schema(responses={200: SampleRequestSerializer})
     def get(self, request, sample_id):
         _, sample = _get_visible(request, sample_id)
-        return Response({"success": True, "data": SampleRequestSerializer(sample).data})
+        return Response({"success": True, "data": SampleRequestSerializer(sample, context={"request": request}).data})
 
 
 class SampleRequestStatusView(APIView):
@@ -87,4 +87,4 @@ class SampleRequestStatusView(APIView):
             status=serializer.validated_data["status"],
             note=serializer.validated_data.get("note", ""),
         )
-        return Response({"success": True, "data": SampleRequestSerializer(sample).data})
+        return Response({"success": True, "data": SampleRequestSerializer(sample, context={"request": request}).data})

@@ -3,6 +3,7 @@ import re
 from rest_framework import serializers
 
 from .models import FabricCategory, FabricRoll, FabricRollImage, FabricType
+from .seller_privacy import SELLER_LABEL, can_see_seller
 
 
 class FabricRollImageSerializer(serializers.ModelSerializer):
@@ -27,7 +28,24 @@ class FabricCategorySerializer(serializers.ModelSerializer):
         fields = ["id", "name", "slug", "description", "fabric_types"]
 
 
-class FabricRollListSerializer(serializers.ModelSerializer):
+class HideSellerMixin:
+    """Buyers see the fabric, not which mill listed it (see seller_privacy)."""
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if not can_see_seller(self.context.get("request"), instance.factory_id):
+            data["mill_name"] = SELLER_LABEL
+            data["factory_id"] = None
+            if "mill_contact_phone" in data:
+                data["mill_contact_phone"] = ""
+            if instance.location_address:
+                # The area helps with delivery; the street would point at the mill.
+                address = instance.location_address
+                data["mill_location"] = f"{address.district}, {address.division}"
+        return data
+
+
+class FabricRollListSerializer(HideSellerMixin, serializers.ModelSerializer):
     mill_name = serializers.CharField(source="factory.name", read_only=True)
     factory_id = serializers.CharField(source="factory.id", read_only=True)
     mill_location = serializers.SerializerMethodField()
@@ -88,7 +106,7 @@ class FabricRollListSerializer(serializers.ModelSerializer):
         return None
 
 
-class FabricRollDetailSerializer(serializers.ModelSerializer):
+class FabricRollDetailSerializer(HideSellerMixin, serializers.ModelSerializer):
     mill_name = serializers.CharField(source="factory.name", read_only=True)
     factory_id = serializers.CharField(source="factory.id", read_only=True)
     mill_contact_phone = serializers.CharField(source="factory.contact_phone", read_only=True)

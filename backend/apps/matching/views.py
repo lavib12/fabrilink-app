@@ -99,4 +99,4 @@ class SourcingRequestMatchesView(APIView):
         if obj.buyer.user_id != request.user.id and not is_admin:
             raise PermissionDeniedError("Only the buyer who posted this request can see matches.")
         rolls = find_matching_rolls(obj)
-        return Response({"success": True, "data": FabricRollListSerializer(rolls, many=True).data})
+        return Response({"success": True, "data": FabricRollListSerializer(rolls, many=True, context={"request": request}).data})

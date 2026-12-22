@@ -16,7 +16,7 @@ export function RollCard({ roll, showStatus = false }: { roll: FabricRollListIte
   return (
     <PressableCard
       onPress={() => router.push({ pathname: "/roll/[id]", params: { id: roll.id } })}
-      accessibilityLabel={`${roll.title}, ${roll.mill_name}, ${formatBDT(roll.price_per_yard)} ${t("common.perYard")}`}
+      accessibilityLabel={`${roll.title}, ${roll.factory_id ? roll.mill_name : roll.composition}, ${formatBDT(roll.price_per_yard)} ${t("common.perYard")}`}
       style={styles.card}
     >
       <View>
@@ -47,8 +47,9 @@ export function RollCard({ roll, showStatus = false }: { roll: FabricRollListIte
         <Text variant="label" numberOfLines={2}>
           {roll.title}
         </Text>
+        {/* Buyers get no factory_id: they see the fabric, not which mill listed it. */}
         <Text variant="caption" muted numberOfLines={1}>
-          {roll.mill_name}
+          {roll.factory_id ? roll.mill_name : roll.composition}
         </Text>
         <Text variant="caption" muted numberOfLines={1} numeric>
           {t("catalog.specLine", {

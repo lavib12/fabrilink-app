@@ -130,8 +130,9 @@ export interface FabricRollListItem {
   roll_code: string;
   title: string;
   fabric_type_name: string;
+  /** Buyers get "FabriLink verified mill" and a null factory_id: the seller stays private. */
   mill_name: string;
-  factory_id: string;
+  factory_id: string | null;
   mill_location: string;
   composition: string;
   gsm: number;
@@ -277,7 +278,8 @@ export interface SampleRequest {
   id: string;
   buyer_name: string;
   buyer_phone: string;
-  factory_id: string;
+  /** Null for buyers: they see FabriLink, not the mill. */
+  factory_id: string | null;
   factory_name: string;
   roll_id: string;
   roll_code: string;

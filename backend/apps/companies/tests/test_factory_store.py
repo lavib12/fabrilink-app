@@ -133,9 +133,10 @@ def fabric_setup(db, factory_user, buyer_user, other_buyer_user):
 
 @pytest.mark.django_db
 class TestFactoryStorefront:
-    def test_get_factory_storefront_public_details(self, fabric_setup):
+    def test_mill_sees_its_own_storefront(self, fabric_setup, factory_user):
         f_comp, _, _, _, _ = fabric_setup
         client = APIClient()
+        client.force_authenticate(user=factory_user[0])
 
         res = client.get(f"/api/v1/companies/factories/{f_comp.id}/")
         assert res.status_code == status.HTTP_200_OK
@@ -179,12 +180,63 @@ class TestFactoryStorefront:
         assert str(r_public.id) in ids_anon
         assert str(r_custom.id) not in ids_anon
 
-    def test_list_all_factory_stores(self, fabric_setup):
+    def test_buyers_cannot_open_a_mill_storefront(self, fabric_setup, buyer_user):
         f_comp, _, _, _, _ = fabric_setup
+        url = f"/api/v1/companies/factories/{f_comp.id}/"
+        assert APIClient().get(url).status_code == status.HTTP_404_NOT_FOUND
         client = APIClient()
+        client.force_authenticate(user=buyer_user[0])
+        assert client.get(url).status_code == status.HTTP_404_NOT_FOUND
+        assert client.get("/api/v1/companies/factories/").status_code == status.HTTP_403_FORBIDDEN
+
+    def test_staff_list_all_factory_stores(self, fabric_setup):
+        f_comp, _, _, _, _ = fabric_setup
+        admin = User.objects.create_user(
+            email="ops@test.com", phone="+8801711000111", password="TestPassword123!",
+            role=RoleChoices.ADMIN,
+        )
+        client = APIClient()
+        client.force_authenticate(user=admin)
         res = client.get("/api/v1/companies/factories/")
         assert res.status_code == status.HTTP_200_OK
         data = res.data["data"]
         assert len(data) >= 1
         factory_names = [f["name"] for f in data]
         assert "Square Fashions Ltd." in factory_names
+
+
+@pytest.mark.django_db
+class TestSellerHiddenFromBuyers:
+    """Buyers see the fabric, never which mill listed it."""
+
+    def test_buyer_sees_fabrilink_not_the_mill(self, fabric_setup, buyer_user):
+        f_comp, _, _, r_public, _ = fabric_setup
+        anon = APIClient()
+        buyer = APIClient()
+        buyer.force_authenticate(user=buyer_user[0])
+        for client in (anon, buyer):
+            listed = client.get("/api/v1/catalog/rolls/").data["data"]
+            detail = client.get(f"/api/v1/catalog/rolls/{r_public.id}/").data["data"]
+            for row in [*listed, detail]:
+                assert row["mill_name"] == "FabriLink verified mill"
+                assert row["factory_id"] is None
+            assert detail["mill_contact_phone"] == ""
+            assert "Square" not in str(listed) + str(detail)
+            assert "Gorai" not in str(detail)
+
+    def test_mill_and_staff_still_see_the_seller(self, fabric_setup, factory_user):
+        f_comp, _, _, r_public, _ = fabric_setup
+        mill = APIClient()
+        mill.force_authenticate(user=factory_user[0])
+        detail = mill.get(f"/api/v1/catalog/rolls/{r_public.id}/").data["data"]
+        assert detail["mill_name"] == "Square Fashions Ltd."
+        assert detail["factory_id"] == str(f_comp.id)
+        admin = User.objects.create_user(
+            email="ops2@test.com", phone="+8801711000112", password="TestPassword123!",
+            role=RoleChoices.ADMIN,
+        )
+        staff = APIClient()
+        staff.force_authenticate(user=admin)
+        assert staff.get(f"/api/v1/catalog/rolls/{r_public.id}/").data["data"][
+            "mill_name"
+        ] == "Square Fashions Ltd."

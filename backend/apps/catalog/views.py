@@ -121,7 +121,7 @@ class FabricRollListView(APIView):
             buyer_access_id=buyer_access_id,
             is_owner=is_owner,
         )
-        serializer = FabricRollListSerializer(rolls, many=True)
+        serializer = FabricRollListSerializer(rolls, many=True, context={"request": request})
         return Response({"success": True, "data": serializer.data})
 
     @extend_schema(
@@ -227,7 +227,9 @@ class FabricRollListView(APIView):
             {
                 "success": True,
                 "message": success_message,
-                "data": FabricRollDetailSerializer(get_fabric_roll_by_id(str(roll.id))).data,
+                "data": FabricRollDetailSerializer(
+                    get_fabric_roll_by_id(str(roll.id)), context={"request": request}
+                ).data,
             },
             status=status.HTTP_201_CREATED,
         )
@@ -248,7 +250,7 @@ class FabricRollDetailView(APIView):
             raise NotFoundError(
                 "The specified surplus fabric roll was not found or has been sold out."
             )
-        serializer = FabricRollDetailSerializer(roll)
+        serializer = FabricRollDetailSerializer(roll, context={"request": request})
         return Response({"success": True, "data": serializer.data})
 
     @extend_schema(
@@ -301,6 +303,8 @@ class FabricRollDetailView(APIView):
             {
                 "success": True,
                 "message": message,
-                "data": FabricRollDetailSerializer(get_fabric_roll_by_id(str(roll.id))).data,
+                "data": FabricRollDetailSerializer(
+                    get_fabric_roll_by_id(str(roll.id)), context={"request": request}
+                ).data,
             }
         )

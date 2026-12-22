@@ -116,3 +116,13 @@ def test_buyer_can_cancel_before_shipping(world):
     sample_id = _request(world).data["data"]["id"]
     res = _client(world["buyer_user"]).post(f"{URL}{sample_id}/status/", {"status": "CANCELLED"}, format="json")
     assert res.data["data"]["status"] == "CANCELLED"
+
+
+def test_buyer_sees_fabrilink_not_the_mill_on_samples(world):
+    res = _request(world)
+    assert res.data["data"]["factory_name"] == "FabriLink verified mill"
+    assert res.data["data"]["factory_id"] is None
+    listed = _client(world["buyer_user"]).get(URL).data["data"]
+    assert all(s["factory_name"] == "FabriLink verified mill" for s in listed)
+    mill_view = _client(world["mill_user"]).get(URL).data["data"]
+    assert mill_view[0]["factory_name"] != "FabriLink verified mill"

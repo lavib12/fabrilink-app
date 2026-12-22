@@ -191,8 +191,9 @@ export default function RollDetailScreen() {
             </Text>
           </View>
 
+          {data.factory_id ? (
           <PressableCard
-            onPress={() => router.push({ pathname: "/mill/[id]", params: { id: data.factory_id } })}
+            onPress={() => router.push({ pathname: "/mill/[id]", params: { id: data.factory_id as string } })}
             accessibilityLabel={t("roll.viewMill", { mill: data.mill_name })}
           >
             <Row>
@@ -206,6 +207,23 @@ export default function RollDetailScreen() {
               <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Row>
           </PressableCard>
+          ) : (
+            // Buyers buy from FabriLink; which mill listed the fabric stays private.
+            <Card>
+              <Row>
+                <Ionicons name="shield-checkmark-outline" size={24} color={colors.primary} />
+                <View style={{ flex: 1 }}>
+                  <Text variant="label">{t("roll.soldByFabrilink")}</Text>
+                  <Text variant="caption" muted>
+                    {t("roll.soldByFabrilinkNote")}
+                  </Text>
+                  <Text variant="caption" muted numberOfLines={1}>
+                    {data.mill_location}
+                  </Text>
+                </View>
+              </Row>
+            </Card>
+          )}
 
           <Card style={{ gap: 2 }}>
             <Text variant="subheading" style={{ marginBottom: spacing.sm }}>

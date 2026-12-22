@@ -162,7 +162,7 @@ function SampleCard({
       <KeyValue label={t("roll.swatchSize")} value={t(`samples.size.${sample.swatch_size}`)} />
       <KeyValue
         label={showBuyer ? t("samples.buyerLabel") : t("samples.millLabel")}
-        value={showBuyer ? sample.buyer_name : sample.factory_name}
+        value={showBuyer ? sample.buyer_name : sample.factory_id ? sample.factory_name : t("roll.soldByFabrilink")}
       />
       {toNumber(sample.sample_price) > 0 ? (
         <KeyValue label={t("samples.priceLabel")} value={formatBDT(sample.sample_price)} />
