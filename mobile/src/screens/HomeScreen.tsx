@@ -270,21 +270,19 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
           onPress={() => router.push({ pathname: "/roll/[id]", params: { id: r.id } })}
           accessibilityRole="button"
           accessibilityLabel={`${r.title}, ${formatBDT(r.price_per_yard)} ${t("common.perYard")}. ${t("home.hero.cta")}`}
-          style={[styles.slide, styles.heroSlide, { width: slideWidth, backgroundColor: r.color_hex || colors.primary }]}
+          style={[styles.heroSlide, { width: slideWidth, backgroundColor: colors.surface, borderColor: colors.border }]}
         >
-          {r.primary_image ? (
-            <Image
-              source={{ uri: r.primary_image }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              transition={250}
-              accessibilityIgnoresInvertColors
-            />
-          ) : null}
-          {/* Darken the lower part so the white text stays readable on any photo. */}
-          <View style={styles.heroShadeTop} />
-          <View style={styles.heroShade} />
-          <View style={{ gap: 2 }}>
+          {/* The photo stays clear; all text but the tags sits on the plain panel below it. */}
+          <View style={[styles.heroPhoto, { backgroundColor: r.color_hex || colors.primary }]}>
+            {r.primary_image ? (
+              <Image
+                source={{ uri: r.primary_image }}
+                style={StyleSheet.absoluteFill}
+                contentFit="cover"
+                transition={250}
+                accessibilityIgnoresInvertColors
+              />
+            ) : null}
             <Row style={{ gap: spacing.xs, flexWrap: "wrap" }}>
               <View style={[styles.heroTag, { backgroundColor: colors.tape }]}>
                 <Text variant="caption" color={colors.tapeInk} style={{ fontWeight: "700" }}>
@@ -292,33 +290,35 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
                 </Text>
               </View>
               {r.is_sample_available ? (
-                <View style={[styles.heroTag, { backgroundColor: "rgba(255,255,255,0.9)" }]}>
+                <View style={[styles.heroTag, { backgroundColor: colors.surface }]}>
                   <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }}>
                     {t("home.hero.sample")}
                   </Text>
                 </View>
               ) : null}
             </Row>
-            <Text variant="subheading" color="#FFFFFF" numberOfLines={2}>
+          </View>
+          <View style={styles.heroBody}>
+            <Text variant="subheading" numberOfLines={2}>
               {r.title}
             </Text>
             {/* Buyers see the fabric, not which mill listed it. */}
-            <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }} numberOfLines={1} numeric>
+            <Text variant="caption" muted numberOfLines={1} numeric>
               {[r.composition, r.gsm ? `${r.gsm} GSM` : ""].filter(Boolean).join(" · ")}
             </Text>
             <CanMake roll={r} />
-            <Row style={{ alignItems: "center", justifyContent: "space-between", marginTop: spacing.xs }}>
-              <Text variant="subheading" color="#FFFFFF" numeric>
+            <Row style={styles.heroFooter}>
+              <Text variant="subheading" color={colors.primary} numeric>
                 {formatBDT(r.price_per_yard)}
-                <Text variant="caption" color="#FFFFFF">
+                <Text variant="caption" muted>
                   /{t("common.yd")}
                 </Text>
               </Text>
-              <View style={[styles.heroCta, { backgroundColor: "#FFFFFF" }]}>
-                <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }}>
+              <View style={[styles.heroCta, { backgroundColor: colors.primary }]}>
+                <Text variant="caption" color={colors.primaryText} style={{ fontWeight: "700" }}>
                   {t("home.hero.cta")}
                 </Text>
-                <Ionicons name="arrow-forward" size={14} color={colors.primary} />
+                <Ionicons name="arrow-forward" size={14} color={colors.primaryText} />
               </View>
             </Row>
           </View>
@@ -388,26 +388,27 @@ function BannerCarousel({ rolls }: { rolls: FabricRollListItem[] }) {
 /** Names of what this fabric can become; each opens its page with the yards needed. */
 function CanMake({ roll }: { roll: FabricRollListItem }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const ideas = ideasForRoll(roll);
   if (ideas.length === 0) return null;
   return (
     <View style={{ gap: 4, marginTop: spacing.xs }}>
-      <Text variant="caption" color="#FFFFFF" style={{ opacity: 0.9 }}>
+      <Text variant="caption" muted>
         {t("home.hero.canMake")}
       </Text>
       <Row style={{ gap: spacing.xs, flexWrap: "wrap" }}>
         {ideas.map((m) => (
           <Pressable
             key={m.id}
-            style={styles.makeChip}
+            style={[styles.makeChip, { backgroundColor: colors.primarySoft }]}
             onPress={() => router.push({ pathname: "/make/[id]", params: { id: m.id } })}
             accessibilityRole="button"
             accessibilityLabel={t(`make.items.${m.id}.name`)}
           >
-            <Text variant="caption" color="#17262B" style={{ fontWeight: "700" }} numberOfLines={1}>
+            <Text variant="caption" color={colors.primary} style={{ fontWeight: "700" }} numberOfLines={1}>
               {t(`make.items.${m.id}.name`)}
             </Text>
-            <Ionicons name="chevron-forward" size={14} color="#5B6B6E" />
+            <Ionicons name="chevron-forward" size={14} color={colors.primary} />
           </Pressable>
         ))}
       </Row>
@@ -543,17 +544,17 @@ const styles = StyleSheet.create({
   },
   slide: { minHeight: 200, padding: spacing.lg, borderRadius: radius.lg, overflow: "hidden" },
   promoSlide: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  heroSlide: { justifyContent: "flex-end" },
-  heroShadeTop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(10,25,28,0.15)" },
-  heroShade: { position: "absolute", left: 0, right: 0, bottom: 0, height: "70%", backgroundColor: "rgba(10,25,28,0.55)" },
+  heroSlide: { borderRadius: radius.lg, borderWidth: 1, overflow: "hidden" },
+  heroPhoto: { height: 150, padding: spacing.md },
+  heroBody: { flex: 1, padding: spacing.md, gap: 2 },
+  heroFooter: { alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: spacing.md },
   makeChip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
     minHeight: MIN_TOUCH,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: "rgba(255,255,255,0.92)",
+    borderRadius: radius.pill,
   },
   heroTag: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: radius.pill },
   heroCta: {
