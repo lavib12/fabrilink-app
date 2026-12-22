@@ -690,10 +690,7 @@
     }
   },
   "update": {
-    "title": "New version ready",
-    "body": "FabriLink has been updated with new features. Restart now to use them.",
-    "later": "Later",
-    "restart": "Restart"
+    "installing": "Getting the latest version…"
   },
   "accounts": {
     "title": "Payment receiving accounts",

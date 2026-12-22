@@ -13,15 +13,16 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { AppState, Platform } from "react-native";
+import { ActivityIndicator, AppState, Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { Text } from "@/components/ui";
 import { useOtaUpdates } from "@/hooks/useOtaUpdates";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { installWebAlert } from "@/lib/webAlert";
 import { queryClient } from "@/queryClient";
 import { useAuth } from "@/store/auth";
-import { fonts, useTheme } from "@/theme";
+import { fonts, spacing, useTheme } from "@/theme";
 
 void SplashScreen.preventAutoHideAsync();
 installWebAlert();
@@ -43,7 +44,7 @@ export default function RootLayout() {
   const { colors, dark } = useTheme();
   const { t } = useTranslation();
   useAppFocusRefetch();
-  useOtaUpdates();
+  const update = useOtaUpdates();
   usePushNotifications();
 
   const [fontsLoaded, fontError] = useFonts({
@@ -60,11 +61,24 @@ export default function RootLayout() {
   }, [bootstrap]);
 
   useEffect(() => {
-    if (status !== "loading" && fontsReady) void SplashScreen.hideAsync();
-  }, [status, fontsReady]);
+    const opening = status === "loading" || update === "checking";
+    if (fontsReady && (update === "installing" || !opening)) void SplashScreen.hideAsync();
+  }, [status, fontsReady, update]);
 
-  // Keep the splash screen up until we know who the user is and the typeface is ready.
-  if (status === "loading" || !fontsReady) return null;
+  if (fontsReady && update === "installing") {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: spacing.md, backgroundColor: colors.background }}>
+        <StatusBar style={dark ? "light" : "dark"} />
+        <ActivityIndicator size="large" color={colors.primary} />
+        <Text variant="subheading" center>
+          {t("update.installing")}
+        </Text>
+      </View>
+    );
+  }
+
+  // Keep the splash screen up until we know the version, who the user is and the typeface.
+  if (status === "loading" || !fontsReady || update === "checking") return null;
 
   return (
     <SafeAreaProvider>
